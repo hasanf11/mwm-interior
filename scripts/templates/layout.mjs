@@ -39,6 +39,7 @@ export function layout({ lang, t, page, slug, body, title, desc, noindex = false
     logo: site.url + '/og-image.jpg',
     image: site.url + '/og-image.jpg',
     email: site.email,
+    telephone: site.phoneHref,
     sameAs: [site.instagram],
   };
 

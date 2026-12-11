@@ -7,9 +7,9 @@ export const site = {
   name: 'MWM Interior Design',
   shortName: 'MWM',
   email: 'info@mwminterior.com', // TODO confirm
-  phone: '+000 00 000 000', // TODO real number (display format)
-  phoneHref: '+00000000000', // TODO digits only, with country code
-  whatsapp: '00000000000', // TODO digits only, with country code, for wa.me links
+  phone: '+961 78 998 323', // display format
+  phoneHref: '+96178998323', // tel: link, with country code
+  whatsapp: '96178998323', // wa.me link: digits only, with country code
   instagram: 'https://www.instagram.com/mwm.interior/',
   instagramHandle: '@mwm.interior',
   // Optional form endpoint (Formspree, Basin, Getform, your own API...).
