@@ -2,6 +2,7 @@ import '../css/main.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { initReactBits } from './reactbits.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -301,6 +302,7 @@ initStack();
 initHScroll();
 initMaterials();
 initParallax();
+initReactBits();
 
 const pageModules = {
   home: () => import('./home.js'),

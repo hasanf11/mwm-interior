@@ -5,7 +5,9 @@ import { esc, strip, pad, link, picture, logoSvg, icons, archSvg } from './parti
 const num = (lang, n) => (lang === 'ar' ? String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n));
 const npad = (lang, n) => num(lang, pad(n));
 
-const kicker = (txt) => `<p class="kicker" data-reveal><span class="kicker__line" aria-hidden="true"></span>${esc(txt)}</p>`;
+// text for the rotating CircularText badges
+const ringText = (t) => `MWM ✦ ${t.common.interiorDesign} ✦ ${t.nav.about} ✦ `.toUpperCase();
+const kicker = (txt) => `<p class="kicker" data-reveal><span class="kicker__line" aria-hidden="true"></span><span class="shiny">${esc(txt)}</span></p>`;
 const h2 = (html, cls = '') => `<h2 class="display ${cls}" data-split>${html}</h2>`;
 
 function pageHero(t, { kick, title, text }, variant = '') {
@@ -151,7 +153,7 @@ export function home(t, lang) {
     .map(
       (c, i) => `
           <div class="chapter chapter--${i + 1}" data-chapter="${i}">
-            <p class="chapter__kicker">${esc(c.kicker)}</p>
+            <p class="chapter__kicker"><span class="shiny">${esc(c.kicker)}</span></p>
             <h2 class="chapter__title">${c.title}</h2>
             <p class="chapter__text">${esc(c.text)}</p>
           </div>`
@@ -201,7 +203,7 @@ export function home(t, lang) {
           <div class="scrolly__intro" data-intro>
             <p class="kicker kicker--center"><span class="kicker__line" aria-hidden="true"></span>${esc(t.hero.eyebrow)}<span class="kicker__line" aria-hidden="true"></span></p>
             <h1 class="sr-only">${esc(site.name)}: ${esc(strip(t.hero.chapters[0].title))}</h1>
-            <div class="scrolly__logo" aria-hidden="true">${logoSvg({ mini: true })}<span>${esc(t.common.interiorDesign)}</span></div>
+            <div class="scrolly__logo" aria-hidden="true">${logoSvg({ mini: true })}<span class="shiny">${esc(t.common.interiorDesign)}</span></div>
           </div>
           <div class="scrolly__chapters">${chapters}</div>
           <div class="scrolly__progress" aria-hidden="true"><span data-progress></span></div>
@@ -211,6 +213,7 @@ export function home(t, lang) {
 
       <section class="intro section">
         <div class="container intro__grid">
+          <div class="intro__badge" aria-hidden="true" data-circular="${esc(ringText(t))}">${logoSvg({ mini: true })}</div>
           ${kicker(t.home.introKicker)}
           <p class="intro__text" data-words>${t.home.intro}</p>
           <a class="btn btn--line" href="${link(lang, 'about')}" data-reveal><span>${esc(t.home.introCta)}</span>${icons.arrow}</a>
@@ -281,7 +284,7 @@ export function about(t, lang) {
         <div class="container story__grid">
           <div class="story__media" data-parallax>
             <div class="story__frame">${picture('projects', 'cedar', '', { cls: 'story__img' })}</div>
-            <div class="story__badge" aria-hidden="true">${logoSvg({ mini: true })}</div>
+            <div class="story__badge" aria-hidden="true" data-circular="${esc(ringText(t))}">${logoSvg({ mini: true })}</div>
           </div>
           <div class="story__copy">
             ${kicker(a.storyKicker)}

@@ -565,8 +565,7 @@ html.is-ready .curtain { visibility: hidden; }
 .story__media { position: relative; }
 .story__frame { border-radius: 999px 999px 8px 8px; overflow: hidden; aspect-ratio: 4 / 5; }
 .story__frame > * { width: 100%; height: 100%; object-fit: cover; }
-.story__badge { position: absolute; inset-inline-end: -1rem; bottom: 2rem; width: 8rem; height: 8rem; border-radius: 50%; background: var(--g-900); display: grid; place-items: center; padding: 1.8rem; box-shadow: 0 20px 50px rgba(10, 36, 27, .3); animation: spin 24s linear infinite; }
-.story__badge .logo-mono { animation: spin 24s linear infinite reverse; }
+.story__badge { position: absolute; inset-inline-end: -1rem; bottom: 2rem; width: 9.5rem; height: 9.5rem; border-radius: 50%; background: var(--g-900); display: grid; place-items: center; padding: 3rem; box-shadow: 0 20px 50px rgba(10, 36, 27, .3); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .story__copy p { color: #3e564d; margin-top: 1.25rem; font-size: 1.08rem; }
 .values { display: grid; gap: 1rem; }
@@ -739,3 +738,68 @@ html.js .sw > span { display: inline-block; transform: translateY(110%); }
 }
 [dir='rtl'] .menu__links a[aria-current='page'] span { font-style: normal; font-weight: 700; }
 [dir='rtl'] .menu__links small { letter-spacing: 0; }
+
+/* ───────────────────────────────────────────────────────────
+   React Bits ports (see src/js/reactbits.js)
+   ─────────────────────────────────────────────────────────── */
+/* SoftAurora */
+.rb-aurora { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: .85; }
+.cta .rb-aurora { opacity: .7; }
+.cta, .nf { isolation: isolate; }
+.cta .rb-aurora, .nf .rb-aurora { z-index: -1; }
+
+/* SpotlightCard */
+.rb-spot { position: relative; isolation: isolate; }
+.rb-spot__light, .rb-spot__edge { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
+.rb-spot__light { z-index: -1; }
+.rb-spot__edge {
+  z-index: 1; padding: 1px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* ClickSpark */
+.rb-spark { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 400; }
+
+/* CircularText */
+.rb-circ { position: relative; }
+.rb-circ__ring { position: absolute; inset: .55rem; border-radius: 50%; will-change: transform; }
+.rb-circ__letter {
+  position: absolute; inset: 0; text-align: center; white-space: pre;
+  font-family: var(--sans); font-size: .62rem; font-weight: 500; line-height: 1; color: var(--gold);
+}
+[dir='rtl'] .rb-circ__letter { font-size: .72rem; }
+.intro { position: relative; overflow: hidden; }
+.intro__badge {
+  position: absolute; inset-inline-end: var(--pad); top: -1rem; width: 7.5rem; height: 7.5rem;
+  border-radius: 50%; display: grid; place-items: center; padding: 2.5rem; background: var(--g-900);
+}
+@media (min-width: 900px) { .intro__badge { width: 10rem; height: 10rem; padding: 3.2rem; top: 0; } }
+.intro__grid { position: relative; }
+@media (max-width: 899px) { .intro__badge { top: -2.5rem; } }
+
+/* ShinyText */
+.shiny {
+  background: linear-gradient(110deg, currentColor 35%, #fff3dc 50%, currentColor 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: shiny 4.5s linear infinite;
+}
+.kicker .shiny, .chapter__kicker .shiny { color: var(--gold); }
+.intro .kicker .shiny, .featured .kicker .shiny, .ig .kicker .shiny, .story .kicker .shiny { color: var(--gold-d); }
+@keyframes shiny { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+
+/* GlareHover */
+.pcard__media, .stack__media, .ig__tile { position: relative; }
+.pcard__media::after, .stack__media::after, .ig__tile::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(-45deg, transparent 60%, rgba(255, 238, 205, .42) 70%, transparent 80%) -100% -100% / 250% 250% no-repeat;
+  transition: background-position .9s var(--ease);
+}
+.pcard__btn:hover .pcard__media::after, .stack__card:hover .stack__media::after, .ig__tile:hover::after { background-position: 100% 100%; }
+
+/* ScrollVelocity (JS drives the marquee instead of the CSS loop) */
+.marquee.is-js .marquee__track { animation: none; will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) { .shiny { animation: none; } }
