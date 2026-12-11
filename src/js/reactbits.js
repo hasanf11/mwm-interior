@@ -3,7 +3,7 @@
  * Source: https://reactbits.dev (github.com/DavidHDev/react-bits)
  * Copyright (c) 2026 David Haz. MIT + Commons Clause. See THIRD_PARTY_NOTICES.md.
  *
- * Ported: SoftAurora, SpotlightCard, ClickSpark, CircularText,
+ * Ported: SoftAurora, SpotlightCard, CircularText,
  *         ShinyText (CSS), GlareHover (CSS), ScrollVelocity.
  */
 
@@ -217,54 +217,6 @@ export function spotlightCard(root, { color = '#d8a563', size = 260, intensity =
 }
 
 // ─────────────────────────────────────────────────────────────
-// ClickSpark: golden sparks on every click (React Bits › Animations)
-// ─────────────────────────────────────────────────────────────
-export function clickSpark({ colors = ['#d8a563', '#ecc995', '#f2fbf6'], sparkSize = 12, sparkRadius = 26, sparkCount = 8, duration = 520 } = {}) {
-  if (reduced()) return;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'rb-spark';
-  canvas.setAttribute('aria-hidden', 'true');
-  document.body.append(canvas);
-  const ctx = canvas.getContext('2d');
-  const sparks = [];
-  let raf = 0;
-  const dpr = () => Math.min(devicePixelRatio || 1, 2);
-  const size = () => { canvas.width = innerWidth * dpr(); canvas.height = innerHeight * dpr(); };
-  size();
-  addEventListener('resize', size);
-  const ease = (t) => t * (2 - t);
-  const draw = (now) => {
-    ctx.setTransform(dpr(), 0, 0, dpr(), 0, 0);
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const s = sparks[i];
-      const p = (now - s.start) / duration;
-      if (p >= 1) { sparks.splice(i, 1); continue; }
-      const e = ease(p);
-      const dist = e * sparkRadius;
-      const len = sparkSize * (1 - e);
-      const x1 = s.x + dist * Math.cos(s.angle), y1 = s.y + dist * Math.sin(s.angle);
-      const x2 = s.x + (dist + len) * Math.cos(s.angle), y2 = s.y + (dist + len) * Math.sin(s.angle);
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = 1.6;
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    }
-    raf = sparks.length ? requestAnimationFrame(draw) : 0;
-    if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
-  };
-  addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    const now = performance.now();
-    const offset = Math.random() * Math.PI;
-    for (let i = 0; i < sparkCount; i++) {
-      sparks.push({ x: e.clientX, y: e.clientY, angle: offset + (2 * Math.PI * i) / sparkCount, start: now, color: colors[i % colors.length] });
-    }
-    if (!raf) raf = requestAnimationFrame(draw);
-  }, { passive: true });
-}
-
-// ─────────────────────────────────────────────────────────────
 // CircularText: rotating text ring, faster on hover (React Bits › TextAnimations)
 // ─────────────────────────────────────────────────────────────
 export function circularText(el, { spinDuration = 22, hoverSpeed = 4 } = {}) {
@@ -346,5 +298,4 @@ export function initReactBits() {
   }
   document.querySelectorAll('[data-circular]').forEach((el) => circularText(el));
   document.querySelectorAll('.marquee').forEach((el) => scrollVelocity(el));
-  clickSpark();
 }

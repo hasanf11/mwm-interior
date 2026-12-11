@@ -759,9 +759,6 @@ html.js .sw > span { display: inline-block; transform: translateY(110%); }
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
-/* ClickSpark */
-.rb-spark { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 400; }
-
 /* CircularText */
 .rb-circ { position: relative; }
 .rb-circ__ring { position: absolute; inset: .55rem; border-radius: 50%; will-change: transform; }

@@ -3,7 +3,7 @@
 ## React Bits
 
 `src/js/reactbits.js` contains vanilla-JavaScript ports, adapted to this website, of the
-React Bits components SoftAurora, SpotlightCard, ClickSpark, CircularText, ShinyText,
+React Bits components SoftAurora, SpotlightCard, CircularText, ShinyText,
 GlareHover and ScrollVelocity. Source: https://reactbits.dev (https://github.com/DavidHDev/react-bits)
 
 MIT + Commons Clause License Condition v1.0
