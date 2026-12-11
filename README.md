@@ -14,6 +14,12 @@ npm run preview   # serve the build at http://localhost:4180
 
 Deploy the **`dist/`** folder to any static host (Netlify, Vercel, Cloudflare Pages, Apache/cPanel, nginx).
 
+### Node hosts (Railway, Render…)
+
+`npm start` runs `server.mjs`, a dependency-free production server for `dist/` with the security headers, clean URLs, compression, caching and the 404 page. On **Railway**, `railway.json` already sets *build* = `npm run build` and *start* = `npm start`; Railway provides `PORT`. Locally: `npm run build && npm start` → http://localhost:8080.
+
+> Never expose `npm run dev` / `vite` publicly: it is a development server.
+
 ## Pages (× 3 languages = 24 pages + 404)
 
 | Page      | EN            | AR               | FR               |

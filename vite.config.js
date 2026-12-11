@@ -7,7 +7,7 @@ const root = path.resolve('src');
 // Hosts allowed to reach the local dev/preview server (Vite blocks unknown hosts).
 // A leading dot allows every subdomain, e.g. any Cloudflare quick tunnel.
 // Add more with: ALLOWED_HOSTS=example.com,.ngrok-free.app npm run dev
-const allowedHosts = ['.trycloudflare.com', ...(process.env.ALLOWED_HOSTS || '').split(',').filter(Boolean)];
+const allowedHosts = ['.trycloudflare.com', '.up.railway.app', ...(process.env.ALLOWED_HOSTS || '').split(',').filter(Boolean)];
 
 // every generated .html file is an entry point
 function htmlEntries(dir, out = {}) {
