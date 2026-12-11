@@ -24,7 +24,7 @@ export function layout({ lang, t, page, slug, body, title, desc, noindex = false
   const alternates = slug === null ? '' : site.languages
     .map((l) => `<link rel="alternate" hreflang="${l.code}" href="${site.url}${url(l.code, slug)}">`)
     .join('\n    ') + `\n    <link rel="alternate" hreflang="x-default" href="${site.url}${url('en', slug)}">`;
-  const navLinks = NAV.map(
+  const navLinks = ['home', ...NAV].map(
     (id) => `<li><a class="nav__link" href="${link(lang, id)}"${id === page ? ' aria-current="page"' : ''}><span>${esc(t.nav[id])}</span></a></li>`
   ).join('');
   const mobileLinks = ['home', ...NAV].map(
@@ -121,7 +121,7 @@ ${body}
         </div>
         <div class="footer__col">
           <h2>${esc(t.footer.explore)}</h2>
-          <ul>${['home', ...NAV].map((id) => `<li><a href="${link(lang, id)}">${esc(t.nav[id])}</a></li>`).join('')}</ul>
+          <ul>${['home', ...NAV].map((id) => `<li><a href="${link(lang, id)}"${id === page ? ' aria-current="page"' : ''}>${esc(t.nav[id])}</a></li>`).join('')}</ul>
         </div>
         <div class="footer__col">
           <h2>${esc(t.footer.contact)}</h2>
