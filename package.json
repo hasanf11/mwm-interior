@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "MWM Interior Design — multilingual website with 3D scroll experience",
   "scripts": {
+    "start": "npm run dev",
     "gen": "node scripts/generate.mjs",
     "dev": "npm run gen && vite",
     "build": "npm run gen && vite build && node scripts/postbuild.mjs",
