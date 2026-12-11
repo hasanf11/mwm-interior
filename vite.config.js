@@ -4,6 +4,11 @@ import path from 'node:path';
 
 const root = path.resolve('src');
 
+// Hosts allowed to reach the local dev/preview server (Vite blocks unknown hosts).
+// A leading dot allows every subdomain, e.g. any Cloudflare quick tunnel.
+// Add more with: ALLOWED_HOSTS=example.com,.ngrok-free.app npm run dev
+const allowedHosts = ['.trycloudflare.com', ...(process.env.ALLOWED_HOSTS || '').split(',').filter(Boolean)];
+
 // every generated .html file is an entry point
 function htmlEntries(dir, out = {}) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -28,6 +33,6 @@ export default defineConfig({
     rollupOptions: { input: htmlEntries(root) },
   },
   // Local ports (never 3000). Override with: PORT=8080 npm run dev
-  server: { host: true, port: Number(process.env.PORT) || 5180, strictPort: false, open: true },
-  preview: { host: true, port: Number(process.env.PORT) || 4180, strictPort: false },
+  server: { host: true, port: Number(process.env.PORT) || 5180, strictPort: false, open: true, allowedHosts },
+  preview: { host: true, port: Number(process.env.PORT) || 4180, strictPort: false, allowedHosts },
 });
