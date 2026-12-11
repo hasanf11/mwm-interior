@@ -6,9 +6,10 @@ A mobile-first, multilingual (English, Arabic RTL and French) static website for
 
 ```bash
 npm install
-npm run dev       # http://localhost:5173
+npm run dev       # http://localhost:5180 (opens the browser)
 npm run build     # production build in /dist
-npm run preview   # serve the build
+npm run preview   # serve the build at http://localhost:4180
+# another port:  PORT=8080 npm run dev   (Windows PowerShell: $env:PORT=8080; npm run dev)
 ```
 
 Deploy the **`dist/`** folder to any static host (Netlify, Vercel, Cloudflare Pages, Apache/cPanel, nginx).

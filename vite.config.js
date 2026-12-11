@@ -27,5 +27,7 @@ export default defineConfig({
     assetsInlineLimit: 0, // keep everything as files: strict CSP, no data: scripts
     rollupOptions: { input: htmlEntries(root) },
   },
-  server: { host: true },
+  // Local ports (never 3000). Override with: PORT=8080 npm run dev
+  server: { host: true, port: Number(process.env.PORT) || 5180, strictPort: false, open: true },
+  preview: { host: true, port: Number(process.env.PORT) || 4180, strictPort: false },
 });
