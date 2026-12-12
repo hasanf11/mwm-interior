@@ -205,6 +205,7 @@ export default {
     legal: 'Legal',
     contact: 'Contact',
     rights: 'All rights reserved.',
+    credit: 'Designed & developed by',
     privacy: 'Privacy',
     terms: 'Terms',
     top: 'Back to top',

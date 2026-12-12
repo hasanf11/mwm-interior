@@ -712,7 +712,9 @@ html.is-ready .curtain { visibility: hidden; }
 .footer__word { padding: 4rem var(--pad) 0; opacity: .07; max-width: var(--max); margin-inline: auto; }
 .footer__word .logo__m1 path, .footer__word .logo__w path, .footer__word .logo__m2 path { fill: var(--mint); }
 .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 2rem calc(2rem + env(safe-area-inset-bottom)); border-top: 1px solid rgba(242, 251, 246, .08); font-size: .85rem; color: var(--sage-400); }
-.footer__top-btn { color: var(--gold); font-size: .85rem; }
+.footer__top-btn { color: var(--gold); font-size: .85rem; margin-inline-end: 4.5rem; }
+.footer__credit a { color: var(--gold); text-decoration: underline; text-decoration-color: rgba(216, 165, 99, .4); text-underline-offset: .25em; transition: text-decoration-color .3s; }
+.footer__credit a:hover, .footer__credit a:focus-visible { text-decoration-color: currentColor; }
 
 /* ── floating WhatsApp ─────────────────────────────────────── */
 .wa-fab {

@@ -205,6 +205,7 @@ export default {
     legal: 'قانوني',
     contact: 'تواصل',
     rights: 'جميع الحقوق محفوظة.',
+    credit: 'تصميم وتطوير',
     privacy: 'الخصوصية',
     terms: 'الشروط',
     top: 'إلى الأعلى',

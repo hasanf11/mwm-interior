@@ -143,6 +143,7 @@ ${body}
       <div class="footer__word" aria-hidden="true">${logoSvg({ mini: true })}</div>
       <div class="footer__bottom container">
         <p>© ${year} ${esc(site.name)}. ${esc(t.footer.rights)}</p>
+        <p class="footer__credit">${esc(t.footer.credit)} <a href="https://shabaka-lb.com" target="_blank" rel="noopener">Shabaka</a></p>
         <button class="footer__top-btn" type="button" data-to-top>${esc(t.footer.top)} <span aria-hidden="true">↑</span></button>
       </div>
     </footer>
