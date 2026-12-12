@@ -368,7 +368,7 @@ export function contact(t, lang) {
   return `${pageHero(t, { kick: c.heroKicker, title: c.heroTitle, text: c.heroText }, 'phero--short')}
       <section class="section contact">
         <div class="container contact__grid">
-          <form class="form" data-form novalidate data-endpoint="${esc(site.formEndpoint)}" data-email="${esc(site.email)}"
+          <form class="form" data-form novalidate data-endpoint="${esc(site.formEndpoint)}" data-wa="${esc(site.whatsapp)}" data-wa-labels="${esc(JSON.stringify(c.wa))}"
             data-msg-success="${esc(c.success)}" data-msg-mail="${esc(c.mailOpened)}" data-msg-error="${esc(c.error)}"
             data-msg-fast="${esc(c.tooFast)}" data-msg-invalid="${esc(c.invalid)}" data-msg-rate="${esc(c.rate)}" data-msg-sending="${esc(c.sending)}">
             <h2 class="display">${esc(c.formTitle)}</h2>
@@ -378,11 +378,11 @@ export function contact(t, lang) {
             </div>
             <div class="field-row">
               <div class="field">
-                <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder=" " dir="ltr">
-                <label for="f-email">${esc(c.email)} *</label>
+                <input id="f-email" name="email" type="email" autocomplete="email" maxlength="120" placeholder=" " dir="ltr">
+                <label for="f-email">${esc(c.email)}</label>
               </div>
               <div class="field">
-                <input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="25" pattern="[0-9+()\\-\\s]{6,25}" placeholder=" " dir="ltr">
+                <input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="25" pattern="[0-9+\\(\\)\\-\\s]{6,25}" placeholder=" " dir="ltr">
                 <label for="f-phone">${esc(c.phone)}</label>
               </div>
             </div>
@@ -409,7 +409,7 @@ export function contact(t, lang) {
               <span class="check__box" aria-hidden="true"></span>
               <span>${esc(c.consent)} <a href="${link(lang, 'privacy')}">${esc(t.footer.privacy)}</a></span>
             </label>
-            <button class="btn btn--gold btn--block" type="submit" data-magnetic><span>${esc(c.send)}</span>${icons.arrow}</button>
+            <button class="btn btn--gold btn--block" type="submit" data-magnetic>${icons.whatsapp}<span>${esc(c.send)}</span>${icons.arrow}</button>
             <p class="form__status" role="status" aria-live="polite" data-status></p>
           </form>
 

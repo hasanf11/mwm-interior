@@ -33,7 +33,7 @@ export default function initContact() {
     const mark = (el) => { valid = false; el.closest('.field, .check')?.classList.add('is-invalid'); el.setAttribute('aria-invalid', 'true'); };
     form.querySelectorAll('input, textarea, select').forEach((el) => el.removeAttribute('aria-invalid'));
     const email = form.elements.email;
-    if (!email.value || !EMAIL_RE.test(email.value.trim())) mark(email);
+    if (email.value.trim() && !EMAIL_RE.test(email.value.trim())) mark(email);
     ['name', 'message', 'phone'].forEach((n) => { const el = form.elements[n]; if (!el.checkValidity()) mark(el); });
     if (!form.elements.consent.checked) mark(form.elements.consent);
     return valid;
@@ -52,9 +52,13 @@ export default function initContact() {
     if (form.elements.website.value) { form.reset(); say(msg('Success'), true); return; }
     if (Date.now() - startedAt < MIN_FILL_MS) { say(msg('Fast'), false); return; }
     if (!validate()) { say(msg('Invalid'), false); form.querySelector('[aria-invalid="true"]')?.focus(); return; }
-    let last = 0;
-    try { last = Number(localStorage.getItem(RATE_KEY)) || 0; } catch {}
-    if (Date.now() - last < RATE_MS) { say(msg('Rate'), false); return; }
+    const endpoint = form.dataset.endpoint;
+    const useEndpoint = endpoint && /^https:\/\//.test(endpoint);
+    if (useEndpoint) {
+      let last = 0;
+      try { last = Number(localStorage.getItem(RATE_KEY)) || 0; } catch {}
+      if (Date.now() - last < RATE_MS) { say(msg('Rate'), false); return; }
+    }
 
     const data = {
       name: clean(form.elements.name.value, 80),
@@ -67,35 +71,44 @@ export default function initContact() {
       page: location.pathname,
     };
 
-    const endpoint = form.dataset.endpoint;
+    // no endpoint configured: open WhatsApp with the enquiry ready to send.
+    // Must run synchronously inside the submit event so it is not popup-blocked.
+    if (!useEndpoint) {
+      let L = {};
+      try { L = JSON.parse(form.dataset.waLabels || '{}'); } catch {}
+      const lines = [L.intro, '', `*${L.name}:* ${data.name}`];
+      if (data.phone) lines.push(`*${L.phone}:* ${data.phone}`);
+      if (data.email) lines.push(`*${L.email}:* ${data.email}`);
+      lines.push(`*${L.type}:* ${data.type}`, `*${L.budget}:* ${data.budget}`, '', `*${L.message}:*`, data.message);
+      const number = String(form.dataset.wa || '').replace(/\D/g, '');
+      const url = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;
+      const win = window.open(url, '_blank');
+      if (win) win.opener = null;
+      else window.location.href = url; // popup blocked: open in this tab
+      say(msg('Mail'), true);
+      form.reset();
+      return;
+    }
+
     form.classList.add('is-sending');
     const label = submit.querySelector('span');
     const original = label.textContent;
     label.textContent = msg('Sending');
 
     try {
-      if (endpoint && /^https:\/\//.test(endpoint)) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 15000);
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(data),
-          credentials: 'omit',
-          referrerPolicy: 'strict-origin-when-cross-origin',
-          signal: ctrl.signal,
-        });
-        clearTimeout(timer);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        say(msg('Success'), true);
-      } else {
-        // no endpoint configured: open the visitor's e-mail app, pre-filled
-        const subject = `Project enquiry: ${data.type} | ${data.name}`;
-        const body = [`Name: ${data.name}`, `E-mail: ${data.email}`, `Phone: ${data.phone || '-'}`, `Project: ${data.type}`, `Budget: ${data.budget}`, '', data.message].join('\n');
-        const to = form.dataset.email;
-        window.location.href = `mailto:${encodeURIComponent(to).replace('%40', '@')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        say(msg('Mail'), true);
-      }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(data),
+        credentials: 'omit',
+        referrerPolicy: 'strict-origin-when-cross-origin',
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      say(msg('Success'), true);
       try { localStorage.setItem(RATE_KEY, String(Date.now())); } catch {}
       form.reset();
     } catch {

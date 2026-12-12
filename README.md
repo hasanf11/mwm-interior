@@ -52,7 +52,7 @@ To add a project: drop `name.webp` and `name-800.webp` into `public/images/work/
 
 ### Contact form
 
-With `formEndpoint` empty, the form opens the visitor's e-mail app with the enquiry pre-filled. To receive submissions directly, create a form on Formspree, Basin, Getform or your own API, paste its **https** URL into `formEndpoint`, then run `node scripts/write-host-configs.mjs && npm run build` so the security policy allows that endpoint.
+With `formEndpoint` empty (the current setup), pressing **Send on WhatsApp** opens WhatsApp to the studio number (`whatsapp` in `site.mjs`) with the enquiry already written in the visitor's language. The visitor only presses send. E-mail and phone are optional; name, project details and consent are required. To receive submissions directly, create a form on Formspree, Basin, Getform or your own API, paste its **https** URL into `formEndpoint`, then run `node scripts/write-host-configs.mjs && npm run build` so the security policy allows that endpoint.
 
 ## Design system
 
@@ -71,5 +71,5 @@ With `formEndpoint` empty, the form opens the visitor's e-mail app with the enqu
 - **Strict Content-Security-Policy**: no inline scripts or styles and no third-party origins (fonts, scripts and images are all self-hosted). It is injected as a `<meta>` tag at build time and also sent as an HTTP header.
 - Host configs generated from `scripts/security.mjs`: `public/_headers` (Netlify/Cloudflare), `vercel.json`, `public/.htaccess` (Apache: HTTPS redirect, no directory listing, hidden files blocked, GET/HEAD/OPTIONS only), and `deploy/nginx.conf`.
 - Headers: HSTS (preload), `X-Frame-Options: DENY` with `frame-ancestors 'none'`, `nosniff`, a strict referrer policy, a locked-down Permissions-Policy, COOP and CORP.
-- Contact form: honeypot field, minimum fill time, a 60-second rate limit, length limits, stripping of control and bidi-override characters, an https-only endpoint, `credentials: 'omit'` and a request timeout. *Always validate again on the server that receives the form.*
+- Contact form: honeypot field, minimum fill time, a 60-second rate limit (endpoint mode), length limits, stripping of control and bidi-override characters, an https-only endpoint, `credentials: 'omit'` and a request timeout. *Always validate again on the server that receives the form.*
 - All external links use `rel="noopener noreferrer"`. There are no cookies, analytics or trackers, and the site has a `/.well-known/security.txt`.
