@@ -12,6 +12,7 @@ export default {
   },
   nav: { home: 'Accueil', about: 'Studio', services: 'Services', portfolio: 'Réalisations', process: 'Méthode', contact: 'Contact', menu: 'Menu', close: 'Fermer', language: 'Langue', cta: 'Réserver une consultation', skip: 'Aller au contenu' },
   common: {
+    photos: 'photos',
     interiorDesign: 'Architecture d’intérieur',
     discover: 'Découvrir',
     scroll: 'Faites défiler',
@@ -83,12 +84,12 @@ export default {
   ],
   categories: { all: 'Tous', residential: 'Résidentiel', commercial: 'Commercial', hospitality: 'Hôtellerie' },
   projects: {
-    cedar: { t: 'Résidence Cèdre', p: 'Villa privée', d: 'Une villa familiale organisée autour d’un hall voûté baigné de lumière, menuiseries vert forêt et sols en travertin.' },
-    olive: { t: 'Appartement Oliveraie', p: 'Appartement en ville', d: 'Enduit sauge, chêne et laiton transforment un petit appartement en refuge apaisant.' },
-    atelier: { t: 'Café Atelier', p: 'Café & boulangerie', d: 'Un café aux comptoirs courbes, à la lumière laiton chaleureuse et aux banquettes vert profond.' },
-    verde: { t: 'Bureaux Verde', p: 'Espace de travail', d: 'Un bureau biophilique avec panneaux acoustiques, zones flexibles et salon baigné d’or.' },
-    linen: { t: 'Maison de Lin', p: 'Maison familiale', d: 'Des couches de lin ivoire, de bouclé et de bois clair pour une maison lumineuse.' },
-    amber: { t: 'Salon Ambre', p: 'Salon d’hôtel', d: 'Un salon intime de velours, de noyer fumé et de verre ambré.' },
+    residence: { t: 'Résidence Vert & Or', p: 'Salon, salle à manger, chambre & cuisine', d: 'Une maison complète en ivoire, velours olive et or brossé : murs en marbre, lustres à anneaux sculptés, étagères rétroéclairées et éclairage indirect chaleureux du salon à la cuisine.' },
+    restaurant: { t: 'Restaurant Color Block', p: 'Restaurant', d: 'Une salle audacieuse aux murs anguleux rouges et bleus, lames de bois, plafond lumineux suspendu et assises orange vif.' },
+    apartment: { t: 'Appartement contemporain', p: 'Salon, salle à manger, chambre & cuisines', d: 'Salons taupe tout en douceur, salle à manger en bouclé sous un lustre en cascade, chambre d’amis apaisante et cuisines graphite sur sol terrazzo.' },
+    office: { t: 'Bureau de direction', p: 'Bureau privé', d: 'Mur de fond en marbre, noyer et étagères rétroéclairées, fauteuils enveloppants : un bureau qui a l’allure d’une suite.' },
+    gym: { t: 'Club de fitness', p: 'Salle de sport', d: 'Un spectaculaire plafond courbe, des colonnes habillées de bois et un plateau d’entraînement baigné de lumière.' },
+    kids: { t: 'Chambre d’enfants jumelle', p: 'Chambre d’enfants', d: 'Lits jumeaux bleu marine et gris doux, bureau partagé et suspension halo pour une chambre calme et ludique.' },
   },
   about: {
     heroKicker: 'Le studio',

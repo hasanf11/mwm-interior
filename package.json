@@ -7,8 +7,7 @@
     "gen": "node scripts/generate.mjs",
     "dev": "npm run gen && vite",
     "build": "npm run gen && vite build && node scripts/postbuild.mjs",
-    "preview": "vite preview",
-    "stills": "node scripts/render-stills.mjs"
+    "preview": "vite preview"
   },
   "repository": {
     "type": "git",

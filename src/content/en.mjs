@@ -12,6 +12,7 @@ export default {
   },
   nav: { home: 'Home', about: 'Studio', services: 'Services', portfolio: 'Portfolio', process: 'Process', contact: 'Contact', menu: 'Menu', close: 'Close', language: 'Language', cta: 'Book a consultation', skip: 'Skip to content' },
   common: {
+    photos: 'photos',
     interiorDesign: 'Interior Design',
     discover: 'Discover',
     scroll: 'Scroll to explore',
@@ -83,12 +84,12 @@ export default {
   ],
   categories: { all: 'All', residential: 'Residential', commercial: 'Commercial', hospitality: 'Hospitality' },
   projects: {
-    cedar: { t: 'Cedar Residence', p: 'Private villa', d: 'A family villa organised around a sunlit arched hall, with forest-green joinery and travertine floors.' },
-    olive: { t: 'Olive Grove Apartment', p: 'City apartment', d: 'Soft sage plaster, oak and brass turn a compact apartment into a calm retreat.' },
-    atelier: { t: 'Atelier Café', p: 'Café & bakery', d: 'A café of curved counters, warm brass light and deep green banquettes.' },
-    verde: { t: 'Verde Offices', p: 'Workspace', d: 'A biophilic office with acoustic panelling, flexible zones and a gold-lit lounge.' },
-    linen: { t: 'Linen House', p: 'Family home', d: 'Layers of ivory linen, bouclé and pale wood for a light-filled family home.' },
-    amber: { t: 'Amber Lounge', p: 'Hotel lounge', d: 'An intimate lounge of velvet, smoked walnut and amber glass.' },
+    residence: { t: 'Green & Gold Residence', p: 'Living, dining, bedroom & kitchen', d: 'A complete home in ivory, olive velvet and brushed gold: marble feature walls, sculpted ring chandeliers, backlit shelving and warm cove lighting from the living room to the kitchen.' },
+    restaurant: { t: 'Colour-Block Restaurant', p: 'Restaurant', d: 'A bold dining hall with angular red and blue walls, slatted timber, a floating lit ceiling and bright orange seating.' },
+    apartment: { t: 'Contemporary Apartment', p: 'Living, dining, bedroom & kitchens', d: 'Soft taupe lounges, a bouclé dining set under a cascading chandelier, a serene guest bedroom and graphite kitchens with terrazzo floors.' },
+    office: { t: 'Executive Office', p: 'Private office', d: 'Marble-clad back wall, walnut and backlit shelving, and soft lounge chairs for an office that feels like a suite.' },
+    gym: { t: 'Fitness Club', p: 'Gym', d: 'A sweeping curved ceiling feature, timber-clad columns and an open training floor flooded with daylight.' },
+    kids: { t: 'Twin Kids’ Bedroom', p: 'Children’s room', d: 'Navy and soft grey twin beds, a shared study desk and a halo pendant for a calm, playful room.' },
   },
   about: {
     heroKicker: 'The studio',

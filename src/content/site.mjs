@@ -34,26 +34,28 @@ export const pages = [
   { id: 'terms', slug: 'terms' },
 ];
 
-// Portfolio items. Sample entries: replace titles, places and images with
-// real projects. Images live in /public/images/projects/.
+// Portfolio. Photos live in /public/images/work/ as <name>.webp (+ <name>-800.webp).
+// The first image is the cover; the others form the project's gallery.
+// Texts for each id are in src/content/{en,ar,fr}.mjs under `projects`.
+// Order matters: the first four are featured on the home page.
 export const projects = [
-  { id: 'cedar', cat: 'residential', img: 'cedar', year: 2025 },
-  { id: 'olive', cat: 'residential', img: 'olive', year: 2025 },
-  { id: 'atelier', cat: 'hospitality', img: 'atelier', year: 2024 },
-  { id: 'verde', cat: 'commercial', img: 'verde', year: 2024 },
-  { id: 'linen', cat: 'residential', img: 'linen', year: 2024 },
-  { id: 'amber', cat: 'hospitality', img: 'amber', year: 2023 },
+  { id: 'residence', cat: 'residential', imgs: ['residence-1', 'residence-2', 'residence-3', 'residence-4'] },
+  { id: 'restaurant', cat: 'hospitality', imgs: ['restaurant-1'] },
+  { id: 'apartment', cat: 'residential', imgs: ['apartment-1', 'apartment-2', 'apartment-3', 'apartment-4', 'apartment-5', 'apartment-6'] },
+  { id: 'office', cat: 'commercial', imgs: ['office-1'] },
+  { id: 'gym', cat: 'commercial', imgs: ['gym-1'] },
+  { id: 'kids', cat: 'residential', imgs: ['kids-1'] },
 ];
 
-// Instagram tiles. To use real posts, save each photo to /public/images/ig/
-// as ig-1.webp ... ig-8.webp and paste the post links below.
+// Instagram tiles: any photo from /public/images/work/ + the post link
+// (paste each post's own URL to link straight to it).
 export const instagram = [
-  { img: 'ig-1', href: 'https://www.instagram.com/mwm.interior/' },
-  { img: 'ig-2', href: 'https://www.instagram.com/mwm.interior/' },
-  { img: 'ig-3', href: 'https://www.instagram.com/mwm.interior/' },
-  { img: 'ig-4', href: 'https://www.instagram.com/mwm.interior/' },
-  { img: 'ig-5', href: 'https://www.instagram.com/mwm.interior/' },
-  { img: 'ig-6', href: 'https://www.instagram.com/mwm.interior/' },
-  { img: 'ig-7', href: 'https://www.instagram.com/mwm.interior/' },
-  { img: 'ig-8', href: 'https://www.instagram.com/mwm.interior/' },
+  { img: 'residence-1', href: 'https://www.instagram.com/mwm.interior/' },
+  { img: 'apartment-2', href: 'https://www.instagram.com/mwm.interior/' },
+  { img: 'kids-1', href: 'https://www.instagram.com/mwm.interior/' },
+  { img: 'restaurant-1', href: 'https://www.instagram.com/mwm.interior/' },
+  { img: 'residence-3', href: 'https://www.instagram.com/mwm.interior/' },
+  { img: 'gym-1', href: 'https://www.instagram.com/mwm.interior/' },
+  { img: 'apartment-1', href: 'https://www.instagram.com/mwm.interior/' },
+  { img: 'apartment-5', href: 'https://www.instagram.com/mwm.interior/' },
 ];

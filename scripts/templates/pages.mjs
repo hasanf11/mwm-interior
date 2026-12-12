@@ -101,7 +101,7 @@ function igGrid(t) {
         <ul class="ig__grid container">
           ${instagram
             .map(
-              (p, i) => `<li data-reveal><a class="ig__tile" href="${esc(p.href)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram: ${esc(site.instagramHandle)} ${i + 1}">${picture('ig', p.img, '', { sizes: '(min-width: 900px) 25vw, 50vw' })}<span class="ig__hover" aria-hidden="true">${icons.instagram}</span></a></li>`
+              (p, i) => `<li data-reveal><a class="ig__tile" href="${esc(p.href)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram: ${esc(site.instagramHandle)} ${i + 1}">${picture('work', p.img, '', { sizes: '(min-width: 900px) 25vw, 50vw' })}<span class="ig__hover" aria-hidden="true">${icons.instagram}</span></a></li>`
             )
             .join('')}
         </ul>
@@ -113,9 +113,9 @@ function projectCard(t, lang, p, i) {
   return `
           <article class="pcard" data-cat="${p.cat}" data-reveal>
             <button class="pcard__btn" type="button" data-lightbox="${i}" aria-label="${esc(t.common.viewProject)}: ${esc(c.t)}">
-              <div class="pcard__media">${picture('projects', p.img, c.t, { sizes: '(min-width: 900px) 33vw, 100vw' })}</div>
+              <div class="pcard__media">${picture('work', p.imgs[0], c.t, { sizes: '(min-width: 900px) 33vw, 100vw' })}${p.imgs.length > 1 ? `<span class="pcard__count" dir="auto">${num(lang, p.imgs.length)} ${esc(t.common.photos)}</span>` : ''}</div>
               <div class="pcard__meta">
-                <span class="pcard__cat">${esc(t.categories[p.cat])} · ${num(lang, p.year)}</span>
+                <span class="pcard__cat">${esc(t.categories[p.cat])}</span>
                 <h3>${esc(c.t)}</h3>
                 <p>${esc(c.p)}</p>
               </div>
@@ -125,15 +125,19 @@ function projectCard(t, lang, p, i) {
 }
 
 function lightbox(t, lang) {
-  const data = projects.map((p) => ({ t: t.projects[p.id].t, p: t.projects[p.id].p, d: t.projects[p.id].d, cat: t.categories[p.cat], year: num(lang, p.year) }));
+  const data = projects.map((p) => ({ t: t.projects[p.id].t, p: t.projects[p.id].p, d: t.projects[p.id].d, cat: t.categories[p.cat] }));
   return `
       <dialog class="lightbox" data-lightbox-dialog aria-label="${esc(t.common.viewProject)}">
-        <div class="lightbox__media" data-lb-media></div>
+        <div class="lightbox__stage">
+          <div class="lightbox__media" data-lb-media></div>
+          <span class="lightbox__counter" data-lb-counter dir="ltr"></span>
+        </div>
         <div class="lightbox__info">
           <span class="pcard__cat" data-lb-cat></span>
           <h2 class="display" data-lb-title></h2>
           <p class="lightbox__place" data-lb-place></p>
           <p data-lb-desc></p>
+          <div class="lightbox__thumbs" data-lb-thumbs></div>
           <div class="lightbox__nav">
             <button type="button" class="round-btn" data-lb-prev aria-label="${esc(t.common.prev)}">${icons.arrow}</button>
             <button type="button" class="round-btn" data-lb-next aria-label="${esc(t.common.next)}">${icons.arrow}</button>
@@ -141,7 +145,7 @@ function lightbox(t, lang) {
         </div>
         <button type="button" class="round-btn lightbox__close" data-lb-close aria-label="${esc(t.nav.close)}">${icons.close}</button>
         <template data-lb-data>${esc(JSON.stringify(data))}</template>
-        <div hidden data-lb-sources>${projects.map((p) => `<div>${picture('projects', p.img, t.projects[p.id].t, { sizes: '(min-width: 900px) 60vw, 100vw' })}</div>`).join('')}</div>
+        <div hidden data-lb-sources>${projects.map((p) => `<div>${p.imgs.map((im, k) => picture('work', im, `${t.projects[p.id].t} ${k + 1}`, { sizes: '(min-width: 900px) 60vw, 100vw' })).join('')}</div>`).join('')}</div>
       </dialog>`;
 }
 
@@ -178,10 +182,10 @@ export function home(t, lang) {
       const c = t.projects[p.id];
       return `
           <article class="stack__card" data-stack>
-            <div class="stack__media">${picture('projects', p.img, c.t, { sizes: '(min-width: 900px) 60vw, 100vw' })}</div>
+            <div class="stack__media">${picture('work', p.imgs[0], c.t, { sizes: '(min-width: 900px) 60vw, 100vw' })}</div>
             <div class="stack__info">
               <span class="stack__num">${npad(lang, i + 1)} / ${npad(lang, 4)}</span>
-              <span class="pcard__cat">${esc(t.categories[p.cat])} · ${num(lang, p.year)}</span>
+              <span class="pcard__cat">${esc(t.categories[p.cat])}</span>
               <h3 class="display">${esc(c.t)}</h3>
               <p>${esc(c.d)}</p>
               <a class="link-arrow" href="${link(lang, 'portfolio')}">${esc(t.common.viewProject)} ${icons.arrow}</a>
@@ -283,7 +287,7 @@ export function about(t, lang) {
       <section class="section story">
         <div class="container story__grid">
           <div class="story__media" data-parallax>
-            <div class="story__frame">${picture('projects', 'cedar', '', { cls: 'story__img' })}</div>
+            <div class="story__frame">${picture('work', 'residence-3', t.projects.residence.t, { cls: 'story__img' })}</div>
             <div class="story__badge" aria-hidden="true" data-circular="${esc(ringText(t))}">${logoSvg({ mini: true })}</div>
           </div>
           <div class="story__copy">

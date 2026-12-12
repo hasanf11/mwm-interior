@@ -20,16 +20,27 @@ export function url(lang, slug = '') {
 export const pageSlug = (id) => pages.find((p) => p.id === id).slug;
 export const link = (lang, id) => url(lang, pageSlug(id));
 
+/** Width and height of a .webp file (VP8, VP8L or VP8X), read from its header. */
+function webpSize(file) {
+  const b = fs.readFileSync(file);
+  const chunk = b.toString('ascii', 12, 16);
+  if (chunk === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (chunk === 'VP8L') { const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; }
+  if (chunk === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  return [1600, 1000];
+}
+
 /** Image with responsive webp, or an art-directed placeholder until the file exists. */
 export function picture(dir, name, alt, { cls = '', sizes = '(min-width: 900px) 50vw, 100vw', eager = false } = {}) {
   const base = `/images/${dir}/${name}`;
-  const has = fs.existsSync(path.join(ROOT, 'public', base + '.webp'));
-  if (!has) {
+  const file = path.join(ROOT, 'public', base + '.webp');
+  if (!fs.existsSync(file)) {
     return `<div class="ph ${cls}" role="img" aria-label="${esc(alt)}"><span class="ph__mono">${logoSvg({ mini: true })}</span></div>`;
   }
+  const [w, h] = webpSize(file);
   const small = fs.existsSync(path.join(ROOT, 'public', base + '-800.webp'));
-  const srcset = small ? ` srcset="${base}-800.webp 800w, ${base}.webp 1600w" sizes="${sizes}"` : '';
-  return `<img class="${cls}" src="${base}.webp"${srcset} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="1200" height="1500">`;
+  const srcset = small ? ` srcset="${base}-800.webp 800w, ${base}.webp ${w}w" sizes="${sizes}"` : '';
+  return `<img class="${cls}" src="${base}.webp"${srcset} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="${w}" height="${h}">`;
 }
 
 // ── brand ────────────────────────────────────────────────────
