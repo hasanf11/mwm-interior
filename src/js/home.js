@@ -22,8 +22,13 @@ export default async function initHome({ gsap, ScrollTrigger, reduced }) {
     return;
   }
 
-  // chapter overlays on a scrubbed timeline (same length as the scene)
-  const tl = gsap.timeline({ defaults: { ease: 'none' } });
+  // start downloading the 3D scene right away, in parallel with the timeline setup
+  const scenePromise = import('./scene/scene.js');
+
+  // chapter overlays on a scrubbed timeline (same length as the scene).
+  // Paused: only scroll may move it. Unpaused it would play on its own while
+  // the 3D chunk downloads (slow on phones) and flash the last chapter.
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
   tl.to(intro, { autoAlpha: 0, y: -40, duration: 0.07 }, 0.02)
     .to(hint, { autoAlpha: 0, duration: 0.04 }, 0.01);
   const windows = [[0.12, 0.27], [0.34, 0.5], [0.56, 0.72], [0.82, 0.97]];
@@ -39,7 +44,7 @@ export default async function initHome({ gsap, ScrollTrigger, reduced }) {
   const quality = matchMedia('(pointer: coarse)').matches || innerWidth < 800 || (navigator.hardwareConcurrency || 4) <= 4 ? 'low' : 'high';
   let api;
   try {
-    const { createScene } = await import('./scene/scene.js');
+    const { createScene } = await scenePromise;
     api = createScene(canvas, { quality });
   } catch (err) {
     console.warn('3D scene unavailable', err);
