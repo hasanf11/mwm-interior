@@ -232,6 +232,20 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
   const frontTrim = mesh(archTrim(3.4, 3.6, 0, 0.035), M.brass, 0, 0, FRONT + 0.16);
   room.add(frontTrim);
 
+  // dark veil filling the entrance arch at the start, so the monogram reads
+  // against deep green instead of the bright room; it lifts as we approach.
+  const veilShape = new THREE.Shape();
+  veilShape.moveTo(-1.7, 0);
+  veilShape.lineTo(1.7, 0);
+  veilShape.lineTo(1.7, 3.6 - 1.7);
+  veilShape.absarc(0, 3.6 - 1.7, 1.7, 0, Math.PI, false);
+  veilShape.lineTo(-1.7, 0);
+  const veilMat = track(new THREE.MeshBasicMaterial({ color: C.green, transparent: true, depthWrite: false, fog: false }));
+  const veil = new THREE.Mesh(track(new THREE.ShapeGeometry(veilShape, 32)), veilMat);
+  veil.position.set(0, 0, FRONT + 0.2);
+  veil.renderOrder = 1;
+  room.add(veil);
+
   // skirting
   const skirt = track(new THREE.BoxGeometry(RW, 0.1, 0.02));
   room.add(mesh(skirt, M.walnut, 0, 0.05, BACK + 0.16));
@@ -519,6 +533,8 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     logo.visible = p < 0.36;
     logoLight.intensity = 40 * (1 - smooth(0.2, 0.32, p));
     rim.intensity = 6 * (1 - smooth(0.2, 0.32, p));
+    veilMat.opacity = 1 - smooth(0.05, 0.22, p);
+    veil.visible = veilMat.opacity > 0.001;
 
     // day → dusk
     const dusk = smooth(0.52, 0.74, p);
