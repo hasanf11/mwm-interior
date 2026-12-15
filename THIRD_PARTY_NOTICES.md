@@ -29,3 +29,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+---
+
+## Poly Haven 3D models
+
+`coffee_table_round_01`, `ceramic_vase_01`, `brass_vase_01`, `potted_plant_01` and
+`potted_plant_02` from https://polyhaven.com, used in `public/models/room.glb`.
+License: CC0 1.0 Universal (public domain). Credit is not required but is given here.

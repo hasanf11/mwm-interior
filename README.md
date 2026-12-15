@@ -68,13 +68,19 @@ With `formEndpoint` empty (the current setup), pressing **Send on WhatsApp** ope
 
 ### Baked lighting (Blender)
 
-The home 3D room uses lighting baked in **Blender 4.2 LTS** (Cycles): soft light from the ceiling, the back wall, the windows and the cove strips, every bounce between surfaces, and ambient occlusion in corners and under furniture. Blender also gives the furniture softly rounded (bevelled) edges. The result lives in `public/models/`: `room.glb` (the room with a second UV set), `room-light.webp` and `room-ao.webp`. The sun, pendant lamps and floor lamp stay live, so the day-to-dusk change and moving shadows still work. If the files are missing or out of date, the room falls back to fully live lighting.
+The home 3D room is finished in **Blender 4.2 LTS**:
+
+- **Furniture modelled in Blender** (`scripts/bake/furniture.py`): a curved bouclé sofa with separate seat and back cushions and gold/green pillows, two velvet tub chairs on brass legs, and a three-ring brass chandelier with glowing LED bands.
+- **Real-world pieces** from [Poly Haven](https://polyhaven.com) (CC0, public domain): `coffee_table_round_01`, `ceramic_vase_01`, `brass_vase_01`, `potted_plant_01`, `potted_plant_02`. They are downloaded by the bake script and cached in `scripts/bake/.cache`.
+- **Baked lighting** (Cycles): soft light from the ceiling, the back wall, the windows, the cove strips and the chandelier, every bounce between surfaces, and ambient occlusion in corners and under furniture.
+
+The result lives in `public/models/`: `room.glb` (room + furniture, with a second UV set), `room-light.webp` and `room-ao.webp`. The sun and lamps stay live, so the day-to-dusk change still works. If the files are missing, the room falls back to the original procedural furniture with live lighting.
 
 Re-bake after changing the room in `src/js/scene/scene.js`:
 
 ```bash
 npm i -D playwright
-BLENDER=/path/to/blender node scripts/bake/run.mjs --samples 256 --size 2048
+BLENDER=/path/to/blender node scripts/bake/run.mjs --samples 48 --size 2048
 ```
 
 On Windows PowerShell: `$env:BLENDER="C:\Program Files\Blender Foundation\Blender 4.2\blender.exe"; node scripts/bake/run.mjs`. Brightness and strength are set in `BAKE` at the top of `scene.js`.

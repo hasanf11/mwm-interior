@@ -159,29 +159,29 @@ def sofa(M, out):
     out.append(soften(ring_box('fu_sofa_plinth', cx, cz, 1.66, 2.38, a0 + 0.02, a1 - 0.02, 0.0, 0.07, M['walnut']), 0.01, 1, 0))
     out.append(soften(ring_box('fu_sofa_base', cx, cz, 1.55, 2.5, a0, a1, 0.07, 0.36, M['boucle']), 0.05, 2, 1))
     # continuous curved back with arms that wrap the ends
-    out.append(soften(ring_box('fu_sofa_back', cx, cz, 2.24, 2.52, a0, a1, 0.36, 0.86, M['boucle']), 0.09, 3, 1))
+    out.append(soften(ring_box('fu_sofa_back', cx, cz, 2.24, 2.52, a0, a1, 0.36, 0.86, M['boucle']), 0.09, 2, 1))
     for i, (s, e) in enumerate(((a0, a0 + 0.07), (a1 - 0.07, a1))):
-        out.append(soften(ring_box(f'fu_sofa_arm{i}', cx, cz, 1.55, 2.3, s, e, 0.36, 0.64, M['boucle']), 0.06, 3, 1))
+        out.append(soften(ring_box(f'fu_sofa_arm{i}', cx, cz, 1.55, 2.3, s, e, 0.36, 0.64, M['boucle']), 0.06, 2, 1))
     # seat and back cushions, three modules with a small gap
     span = (a1 - 0.075) - (a0 + 0.075)
     for k in range(3):
         s = a0 + 0.075 + span * k / 3 + 0.006
         e = a0 + 0.075 + span * (k + 1) / 3 - 0.006
-        out.append(soften(ring_box(f'fu_sofa_seat{k}', cx, cz, 1.58, 2.25, s, e, 0.36, 0.53, M['boucle']), 0.07, 3, 1))
-        out.append(soften(ring_box(f'fu_sofa_cush{k}', cx, cz, 2.04, 2.24, s, e, 0.53, 0.84, M['boucle']), 0.08, 3, 1))
+        out.append(soften(ring_box(f'fu_sofa_seat{k}', cx, cz, 1.58, 2.25, s, e, 0.36, 0.53, M['boucle']), 0.07, 2, 1))
+        out.append(soften(ring_box(f'fu_sofa_cush{k}', cx, cz, 2.04, 2.24, s, e, 0.53, 0.84, M['boucle']), 0.08, 2, 1))
     # throw pillows
     for k, (t, m) in enumerate(((0.36, 'pillowGold'), (0.5, 'velvet'), (0.64, 'pillowGold'))):
         ang = math.pi * t
         p = (cx + 1.98 * math.cos(ang), 0.72, cz + 1.98 * math.sin(ang))
-        out.append(soften(box(f'fu_pillow{k}', p, (0.46, 0.42, 0.14), M[m], rot_y=-(math.pi / 2 + ang)), 0.06, 3, 1))
+        out.append(soften(box(f'fu_pillow{k}', p, (0.46, 0.42, 0.14), M[m], rot_y=-(math.pi / 2 + ang)), 0.06, 2, 1))
 
 
 def tub_chair(M, out, tag, x, z, face):
     """Velvet tub chair facing direction `face` (radians in the three.js XZ plane)."""
     back = face + math.pi
-    out.append(soften(ring_box(f'fu_{tag}_shell', x, z, 0.3, 0.44, back - 1.95, back + 1.95, 0.14, 0.74, M['velvet']), 0.07, 3, 1))
-    out.append(soften(cylinder(f'fu_{tag}_base', (x, 0.14, z), 0.42, 0.42, 0.24, M['velvet'], 40), 0.05, 3, 1))
-    out.append(soften(cylinder(f'fu_{tag}_seat', (x, 0.38, z), 0.33, 0.33, 0.13, M['velvet'], 40), 0.05, 3, 1))
+    out.append(soften(ring_box(f'fu_{tag}_shell', x, z, 0.3, 0.44, back - 1.95, back + 1.95, 0.14, 0.74, M['velvet']), 0.07, 2, 1))
+    out.append(soften(cylinder(f'fu_{tag}_base', (x, 0.14, z), 0.42, 0.42, 0.24, M['velvet'], 40), 0.05, 2, 1))
+    out.append(soften(cylinder(f'fu_{tag}_seat', (x, 0.38, z), 0.33, 0.33, 0.13, M['velvet'], 40), 0.05, 2, 1))
     for k in range(4):
         a = back + math.pi / 4 + k * math.pi / 2
         out.append(cylinder(f'fu_{tag}_leg{k}', (x + 0.3 * math.cos(a), 0.0, z + 0.3 * math.sin(a)), 0.012, 0.02, 0.14, M['brass'], 12))
@@ -191,8 +191,8 @@ def chandelier(M, out, x, z):
     """Three interlocking gold rings with a warm LED line, hung from fine cables."""
     rings = [(0.78, 3.15, (0.10, 0.0)), (0.56, 2.98, (-0.08, 0.12)), (0.36, 2.84, (0.05, -0.1))]
     for k, (R, y, tilt) in enumerate(rings):
-        out.append(torus(f'fu_ring{k}', (x, y, z), R, 0.024, M['brass'], tilt, 128, 12))
-        led = torus(f'fu_led{k}', (x, y - 0.022, z), R, 0.011, M['led'], tilt, 128, 8)
+        out.append(torus(f'fu_ring{k}', (x, y, z), R, 0.024, M['brass'], tilt, 96, 8))
+        led = torus(f'fu_led{k}', (x, y - 0.022, z), R, 0.011, M['led'], tilt, 96, 6)
         led['emit'] = True
         out.append(led)
         for c in range(2):
@@ -253,18 +253,15 @@ def build(assets):
     for o in out:
         if o.data.materials and o.data.materials[0].name in ('boucle', 'velvet', 'pillowGold'):
             world_uv(o)
-    out += import_asset(assets, 'coffee_table_round_01', 'table', (0.0, 0.0, 0.35), width=1.15)
-    out += import_asset(assets, 'ceramic_vase_01', 'vaseC', (0.2, 0.0, 0.25), height=0.3)  # y fixed below
-    out += import_asset(assets, 'brass_vase_01', 'vaseB', (-3.85, 0.86, BACK + 0.55), height=0.34)
-    out += import_asset(assets, 'potted_plant_02', 'plantA', (2.95, 0.0, 4.3), height=1.25, rot_y=0.6, max_faces=5000, live=True)
-    out += import_asset(assets, 'potted_plant_01', 'plantB', (-2.9, 0.0, 4.5), height=1.05, rot_y=-0.4, max_faces=5000, live=True)
+    out += import_asset(assets, 'coffee_table_round_01', 'table', (0.0, 0.0, 0.35), width=1.15, max_faces=4000)
+    out += import_asset(assets, 'ceramic_vase_01', 'vaseC', (0.2, 0.0, 0.25), height=0.3, max_faces=1500)  # y fixed below
+    out += import_asset(assets, 'brass_vase_01', 'vaseB', (-3.85, 0.86, BACK + 0.55), height=0.34, max_faces=1500)
+    out += import_asset(assets, 'potted_plant_02', 'plantA', (2.95, 0.0, 4.3), height=1.25, rot_y=0.6, max_faces=2500, live=True)
+    out += import_asset(assets, 'potted_plant_01', 'plantB', (-2.9, 0.0, 4.5), height=1.05, rot_y=-0.4, max_faces=2500, live=True)
     # sit the ceramic vase on the table top
     top = max((o.matrix_world @ v.co).z for o in out if o.name.startswith('fu_table') for v in o.data.vertices)
     for o in out:
         if o.name.startswith('fu_vaseC'):
             o.location.z = top
-    # downsize textures for the web
-    for img in bpy.data.images:
-        if img.size[0] > 512:
-            img.scale(512, 512)
+    # textures are resized and converted to webp by run.mjs (glTF-Transform)
     return out

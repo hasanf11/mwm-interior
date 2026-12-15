@@ -8,7 +8,7 @@ export function csp(formEndpoint = '', { meta = false } = {}) {
     "style-src 'self'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    `connect-src 'self'${extra}`,
+    `connect-src 'self' blob:${extra}`,
     "media-src 'self'",
     "manifest-src 'self'",
     "worker-src 'self'",

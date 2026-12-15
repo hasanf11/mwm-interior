@@ -596,7 +596,6 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     nicheGlow.forEach((m) => (m.emissiveIntensity = lerp(0.02, 0.35, dusk)));
     if (ledMat) ledMat.emissiveIntensity = lerp(0.8, 4, lit);
     if (bakeReady) {
-      if (globalThis.__bake) Object.assign(BAKE, globalThis.__bake); // TEMP tuning
       const li = BAKE.light * lerp(1, 0.45, dusk) * wake;
       BAKED_MATS.forEach((m) => (m.lightMapIntensity = li));
       hemi.intensity *= BAKE.hemi;

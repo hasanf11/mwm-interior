@@ -11,7 +11,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { NodeIO } from '@gltf-transform/core';
 import { KHRONOS_EXTENSIONS } from '@gltf-transform/extensions';
-import { prune, dedup, quantize } from '@gltf-transform/functions';
+import { prune, dedup, quantize, textureCompress } from '@gltf-transform/functions';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '../..');
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > -1 ? process.argv[i + 1] : d; };
@@ -62,6 +62,11 @@ execFileSync(BLENDER, ['-b', '--factory-startup', '-noaudio', '--python', path.j
 const io = new NodeIO().registerExtensions(KHRONOS_EXTENSIONS);
 const glbOut = path.join(out, 'room.glb');
 const doc = await io.read(glbOut);
-await doc.transform(dedup(), prune(), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14 }));
+const sharp = createRequire(import.meta.url)('sharp');
+await doc.transform(
+  dedup(),
+  prune(),
+  textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 80 }),
+  quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14 }));
 await io.write(glbOut, doc);
 for (const f of fs.readdirSync(out)) console.log(f, (fs.statSync(path.join(out, f)).size / 1e3).toFixed(0), 'kB');

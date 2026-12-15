@@ -293,7 +293,7 @@ for o in sc.objects:
     o.select_set(o in bake or o in leds or o in live)
 bpy.ops.export_scene.gltf(
     filepath=os.path.join(args.out, 'room.glb'), export_format='GLB', use_selection=True,
-    export_materials='EXPORT', export_image_format='WEBP', export_image_quality=80,
+    export_materials='EXPORT', export_image_format='AUTO',
     export_texcoords=True, export_normals=True, export_apply=True,
     export_yup=True, export_extras=False, export_animations=False, export_skins=False, export_morph=False,
 )
