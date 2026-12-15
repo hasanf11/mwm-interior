@@ -569,6 +569,20 @@ html.is-ready .curtain { visibility: hidden; }
 .story__frame > * { width: 100%; height: 100%; object-fit: cover; }
 .story__badge { position: absolute; inset-inline-end: -1rem; bottom: 2rem; width: 9.5rem; height: 9.5rem; border-radius: 50%; background: var(--g-900); display: grid; place-items: center; padding: 3rem; box-shadow: 0 20px 50px rgba(10, 36, 27, .3); }
 @keyframes spin { to { transform: rotate(360deg); } }
+.family__lead { color: var(--sage-200); max-width: 34rem; margin-top: 1rem; }
+.family__grid { display: grid; gap: 1.5rem; }
+@media (min-width: 760px) { .family__grid { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
+.fam { position: relative; padding: 1.5rem 1.5rem 2rem; border: 1px solid rgba(216, 165, 99, .18); border-radius: 999px 999px 10px 10px / 220px 220px 10px 10px; background: linear-gradient(to bottom, rgba(242, 251, 246, .035), transparent 70%); text-align: center; }
+.fam__arch { margin: 0 auto 1.5rem; width: min(100%, 15rem); aspect-ratio: 3 / 3.4; border-radius: 999px 999px 0 0; border: 1px solid rgba(216, 165, 99, .45); border-bottom: 0; display: grid; place-items: end center; background: radial-gradient(70% 60% at 50% 70%, rgba(216, 165, 99, .14), transparent 70%); overflow: hidden; }
+.fam__letter { font-family: 'Bodoni Moda', Georgia, serif; font-size: clamp(7rem, 26vw, 10rem); line-height: .8; transform: translateY(.06em); }
+.fam__letter--mint { color: var(--mint); }
+.fam__letter--gold { color: var(--gold); }
+.fam__letter--sage { color: #3e6b5c; }
+.fam__name { font-family: var(--serif); font-weight: 400; font-size: 2rem; }
+.fam__role { color: var(--gold); font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; margin-top: .35rem; }
+[dir='rtl'] .fam__role { letter-spacing: 0; font-size: .95rem; }
+.fam__text { color: var(--sage-200); margin-top: 1rem; }
+.journey { padding-top: 0; }
 .story__copy p { color: #3e564d; margin-top: 1.25rem; font-size: 1.08rem; }
 .values { display: grid; gap: 1rem; }
 @media (min-width: 700px) { .values { grid-template-columns: repeat(2, 1fr); } }

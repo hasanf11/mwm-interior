@@ -71,10 +71,10 @@ function serviceGlyph(i) {
   return `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">${g[i % g.length]}</svg>`;
 }
 
-function processList(t, lang, { detailed = false } = {}) {
+function processList(t, lang, { detailed = false, items = t.process } = {}) {
   return `<ol class="process" data-process>
           <li class="process__line" aria-hidden="true"><span></span></li>
-          ${t.process
+          ${items
             .map(
               (p, i) => `
           <li class="process__step" data-reveal>
@@ -296,6 +296,23 @@ export function about(t, lang) {
             ${a.story.map((p) => `<p data-reveal>${esc(p)}</p>`).join('')}
           </div>
         </div>
+      </section>
+
+      <section class="section family">
+        <div class="container section__head"><div>${kicker(a.familyKicker)}${h2(a.familyTitle)}<p class="family__lead" data-reveal>${esc(a.familyText)}</p></div></div>
+        <div class="container family__grid">
+          ${a.family.map((m, i) => `<article class="fam" data-reveal data-tilt>
+            <div class="fam__arch" aria-hidden="true"><span class="fam__letter fam__letter--${['mint', 'gold', 'sage'][i]}">${['M', 'W', 'M'][i]}</span></div>
+            <h3 class="fam__name">${esc(m.n)}</h3>
+            <p class="fam__role">${esc(m.r)}</p>
+            <p class="fam__text">${esc(m.d)}</p>
+          </article>`).join('')}
+        </div>
+      </section>
+
+      <section class="section journey">
+        <div class="container section__head"><div>${kicker(a.journeyKicker)}${h2(a.journeyTitle)}</div></div>
+        <div class="container">${processList(t, lang, { items: a.journey })}</div>
       </section>
 
       <section class="quote quote--small">

@@ -294,7 +294,7 @@ export function initReactBits() {
     softAurora(el, el.classList.contains('cta') ? { bandHeight: 0.35, color2: '#3f7a5f', opacity: 0.75 } : {});
   });
   if (canHover) {
-    document.querySelectorAll('.scard, .value, .form, .pillar, .acc').forEach((el) => spotlightCard(el, el.classList.contains('pillar') ? { color: '#a87a3c', intensity: 0.12 } : {}));
+    document.querySelectorAll('.scard, .value, .fam, .form, .pillar, .acc').forEach((el) => spotlightCard(el, el.classList.contains('pillar') ? { color: '#a87a3c', intensity: 0.12 } : {}));
   }
   document.querySelectorAll('[data-circular]').forEach((el) => circularText(el));
   document.querySelectorAll('.marquee').forEach((el) => scrollVelocity(el));
