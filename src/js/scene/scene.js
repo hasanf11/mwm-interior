@@ -83,7 +83,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     sky: track(new THREE.MeshBasicMaterial({ map: TX.sky(), color: 0xfff2dc, fog: false })),
     bulb: track(new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffc27a, emissiveIntensity: 0.4, roughness: 0.2, transparent: true, opacity: 0.95 })),
     cove: track(new THREE.MeshBasicMaterial({ color: 0xffc98a, fog: false })),
-    voidFloor: track(new THREE.MeshBasicMaterial({ color: C.deep, toneMapped: false })),
+    voidFloor: track(new THREE.MeshStandardMaterial({ color: 0x07170f, roughness: 0.28, metalness: 0.3 })),
     art: track(new THREE.MeshStandardMaterial({ color: 0xc9b393, roughness: 0.9 })),
     artInk: track(new THREE.MeshStandardMaterial({ color: 0x163a2e, roughness: 0.9 })),
     glass: track(new THREE.MeshPhysicalMaterial({ color: 0xd6a25c, roughness: 0.05, transmission: 0, metalness: 0.1, transparent: true, opacity: 0.55 })),
