@@ -650,7 +650,7 @@ html.is-ready .curtain { visibility: hidden; }
 /* ── contact ───────────────────────────────────────────────── */
 .contact__grid { display: grid; gap: 3rem; }
 @media (min-width: 1000px) { .contact__grid { grid-template-columns: 1.5fr 1fr; gap: 5rem; align-items: start; } }
-.form { display: grid; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); border: 1px solid rgba(216, 165, 99, .2); border-radius: 18px; background: linear-gradient(160deg, rgba(242, 251, 246, .04), transparent); }
+.form { position: relative; display: grid; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); border: 1px solid rgba(216, 165, 99, .2); border-radius: 18px; background: linear-gradient(160deg, rgba(242, 251, 246, .04), transparent); }
 .form .display { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: .5rem; }
 .field-row { display: grid; gap: 1.25rem; }
 @media (min-width: 640px) { .field-row { grid-template-columns: 1fr 1fr; } }
@@ -670,7 +670,7 @@ html.is-ready .curtain { visibility: hidden; }
 .field--select label { transform: translateY(-1.35rem) scale(.78); color: var(--gold); }
 .field.is-invalid input, .field.is-invalid textarea { border-color: #e48a7a; }
 .field.is-invalid label { color: #e48a7a; }
-.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.hp { position: absolute !important; inset-inline-start: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
 .check { display: flex; gap: .9rem; align-items: flex-start; font-size: .9rem; color: var(--sage-200); cursor: pointer; }
 .check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .check__box { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .2rem; border: 1px solid rgba(216, 165, 99, .6); border-radius: 4px; display: grid; place-items: center; transition: background .3s; }
@@ -752,8 +752,11 @@ html.is-ready .curtain { visibility: hidden; }
 
 /* ── reveal states (set by JS) ─────────────────────────────── */
 html.js [data-reveal] { opacity: 0; transform: translateY(28px); }
-html.js .sw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
-html.js .sw > span { display: inline-block; transform: translateY(110%); }
+/* room for descenders (g, y, f) and italic overhang while the mask is on;
+   the mask is dropped entirely once the words have risen */
+html.js .sw { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .12em .3em; margin: 0 -.12em -.3em; }
+html.js .is-revealed .sw { overflow: visible; }
+html.js .sw > span { display: inline-block; transform: translateY(145%); }
 
 /* ── reduced motion ────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {

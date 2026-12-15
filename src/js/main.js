@@ -175,9 +175,10 @@ function initReveals() {
   $$('[data-split]').forEach((el) => {
     splitWords(el, 'sw');
     const words = $$('.sw > span', el);
-    if (reduced) return;
-    gsap.fromTo(words, { yPercent: 110, y: 0 }, {
+    if (reduced) { el.classList.add('is-revealed'); return; }
+    gsap.fromTo(words, { yPercent: 145, y: 0 }, {
       yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.045, delay: introDelay(el),
+      onComplete: () => el.classList.add('is-revealed'),
       scrollTrigger: { trigger: el, start: 'top 90%', once: true },
     });
   });
