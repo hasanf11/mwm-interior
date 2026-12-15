@@ -20,6 +20,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
+// Baked lighting assets (made by scripts/bake, see README) and how strongly they apply.
+const BAKE = { url: '/models/room.glb', lightUrl: '/models/room-light.webp', aoUrl: '/models/room-ao.webp', light: 3, hemi: 0.15, aoStrength: 1 };
+
 // Room dimensions (metres)
 const RW = 12, RD = 14, RH = 4.4;
 const FRONT = RD / 2, BACK = -RD / 2, LEFT = -RW / 2, RIGHT = RW / 2;
@@ -33,7 +36,7 @@ export const PALETTES = {
   noir: { wall: '#1a2622', sofa: 0x8a6a48, chair: 0x0c2a1f, accent: C.gold, rug: false },
 };
 
-export function createScene(canvas, { quality = 'high', palette = 'signature', still = false } = {}) {
+export function createScene(canvas, { quality = 'high', palette = 'signature', still = false, bake = true } = {}) {
   const high = quality === 'high';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: still });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 1.75 : 1.5));
@@ -107,7 +110,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
 
   // cove light strip around the ceiling edge
   const coveGeo = new THREE.BoxGeometry(RW - 0.6, 0.03, 0.03);
-  const coves = [BACK + 0.3, FRONT - 0.3].map((z) => { const m = mesh(coveGeo.clone(), M.cove, 0, RH - 0.25, z); room.add(m); return m; });
+  const coves = [BACK + 0.3, FRONT - 0.3].map((z) => { const m = mesh(coveGeo.clone(), M.cove, 0, RH - 0.25, z); m.userData.bake = 'cove'; room.add(m); return m; });
 
   /** Wall panel with arched openings. Openings: [{x, w, h, y0}] */
   function archWall(width, height, openings, depth = 0.3) {
@@ -171,11 +174,13 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
 
   // sky behind the back window
   const skyPlane = mesh(new THREE.PlaneGeometry(5, 5), M.sky, 0, 2.2, BACK - 0.9);
+  skyPlane.userData.bake = 'sky';
   room.add(skyPlane);
   // distant cypress silhouettes in the window
   const cypressMat = track(new THREE.MeshStandardMaterial({ color: 0x2a4636, roughness: 1, flatShading: true }));
   [[-0.9, 1.6], [0.6, 2.2], [1.1, 1.4]].forEach(([x, h]) => {
     const cy = mesh(new THREE.ConeGeometry(0.2, h, 7, 3), cypressMat, x, h / 2 + 0.2, BACK - 0.8);
+    cy.userData.bake = 'occluder';
     room.add(cy);
   });
 
@@ -190,6 +195,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     room.add(tr);
     const s2 = mesh(new THREE.PlaneGeometry(3.5, 4.5), M.sky, RIGHT + 0.8, 2.2, z);
     s2.rotation.y = -Math.PI / 2;
+    s2.userData.bake = 'sky';
     room.add(s2);
     // window mullions
     const mull = mesh(new THREE.BoxGeometry(0.025, 3.3, 0.025), M.brassMatte, RIGHT - 0.02, 2.0, z);
@@ -201,7 +207,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
   left.rotation.y = Math.PI / 2;
   room.add(left);
   const fluteGeo = track(new THREE.CylinderGeometry(0.045, 0.045, 3.2, 10, 1, false, 0, Math.PI));
-  const flutes = new THREE.InstancedMesh(fluteGeo, M.walnut, 64);
+  const flutes = new THREE.InstancedMesh(fluteGeo, track(M.walnut.clone()), 64); // own material: not lightmapped
   const dummy = new THREE.Object3D();
   for (let i = 0; i < 64; i++) {
     dummy.position.set(LEFT + 0.02, 1.6, -5.6 + i * 0.09);
@@ -228,6 +234,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
   // front wall with the entrance arch (camera passes through it)
   const front = new THREE.Mesh(archWall(RW, RH, [{ x: 0, w: 3.4, h: 3.6 }]), M.wallOuter);
   front.position.set(0, 0, FRONT);
+  front.userData.bake = 'occluder';
   room.add(front);
   const frontTrim = mesh(archTrim(3.4, 3.6, 0, 0.035), M.brass, 0, 0, FRONT + 0.16);
   room.add(frontTrim);
@@ -244,6 +251,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
   const veil = new THREE.Mesh(track(new THREE.ShapeGeometry(veilShape, 32)), veilMat);
   veil.position.set(0, 0, FRONT + 0.2);
   veil.renderOrder = 1;
+  veil.userData.bake = 'skip';
   room.add(veil);
 
   // skirting
@@ -328,6 +336,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     const g = new THREE.Group();
     const bulb = mesh(new THREE.SphereGeometry(0.2, 32, 20), M.bulb.clone(), 0, 0, 0);
     track(bulb.material);
+    bulb.userData.bake = 'bulb';
     g.add(bulb);
     g.add(mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.08, 24), M.brass, 0, 0.21, 0));
     g.add(mesh(new THREE.CylinderGeometry(0.004, 0.004, RH - y, 6), M.brass, 0, (RH - y) / 2 + 0.2, 0));
@@ -351,6 +360,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
   lamp.add(shade);
   const lampBulb = mesh(new THREE.SphereGeometry(0.08, 16, 10), M.bulb.clone(), 1.3, 1.98, 0);
   track(lampBulb.material);
+  lampBulb.userData.bake = 'bulb';
   lamp.add(lampBulb);
   const lampLight = new THREE.SpotLight(0xffb978, 0, 6, Math.PI / 4, 0.6, 1.4);
   lampLight.position.set(1.3, 1.95, 0);
@@ -395,6 +405,28 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
   consoleG.add(mesh(new THREE.SphereGeometry(0.1, 24, 16), M.brass, 0.6, 0.96, 0));
   consoleG.position.set(-3.9, 0, BACK + 0.55);
   room.add(castAll(consoleG));
+
+  // ── baked lighting (Blender) ───────────────────────────────
+  // Static meshes get stable names. scripts/bake exports this room to Blender,
+  // which bevels the furniture and bakes bounced light + ambient occlusion into
+  // two texture atlases, then returns the same meshes with a lightmap UV (uv1).
+  room.name = 'room';
+  const baked = new Map();
+  {
+    let b = 0, e = 0;
+    room.traverse((o) => {
+      if (!o.isMesh) return;
+      if (o.isInstancedMesh) { o.name = `in_${e++}`; return; }
+      // thin brass tubes (arch trims, lamp arm, trunk) cast shade but are not worth atlas space
+      const role = o.userData.bake || (o.geometry.type === 'TubeGeometry' ? 'occluder' : undefined);
+      if (role === 'skip') return;
+      if (role) { o.name = `${role === 'occluder' ? 'oc' : 'em_' + role}_${e++}`; return; }
+      o.name = `bk_${b++}`;
+      baked.set(o.name, o);
+    });
+  }
+  const BAKED_MATS = [...new Set([...baked.values()].map((o) => o.material))];
+  let bakeReady = false;
 
   // ── logo ───────────────────────────────────────────────────
   const logo = new THREE.Group();
@@ -557,6 +589,14 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     lampBulb.material.emissiveIntensity = lerp(0.2, 4, dusk);
     lampLight.intensity = lerp(0, 18, dusk);
     nicheGlow.forEach((m) => (m.emissiveIntensity = lerp(0.02, 0.35, dusk)));
+    if (bakeReady) {
+      if (globalThis.__bake) Object.assign(BAKE, globalThis.__bake); // TEMP tuning
+      const li = BAKE.light * lerp(1, 0.45, dusk) * wake;
+      BAKED_MATS.forEach((m) => (m.lightMapIntensity = li));
+      hemi.intensity *= BAKE.hemi;
+      fill.intensity = 0; // baked (direct + bounce)
+      backGlow.intensity = 0;
+    }
     M.cove.color.setRGB(lerp(0.55, 1, dusk), lerp(0.45, 0.78, dusk), lerp(0.32, 0.5, dusk));
     renderer.toneMappingExposure = lerp(1.05, 1.15, dusk);
 
@@ -591,6 +631,54 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     }
     dust.geometry.attributes.position.needsUpdate = true;
   }
+
+  // ── load the Blender bake (progressive: the scene works without it) ──
+  async function loadBake() {
+    try {
+      const [{ GLTFLoader }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js')]);
+      const tl = new THREE.TextureLoader();
+      const [gltf, lightTex, aoTex] = await Promise.all([
+        new GLTFLoader().loadAsync(BAKE.url),
+        tl.loadAsync(BAKE.lightUrl),
+        tl.loadAsync(BAKE.aoUrl),
+      ]);
+      [lightTex, aoTex].forEach((t) => { t.flipY = false; t.channel = 1; t.anisotropy = 4; track(t); });
+      lightTex.colorSpace = THREE.SRGBColorSpace;
+      let swapped = 0;
+      gltf.scene.updateMatrixWorld(true);
+      room.updateMatrixWorld(true);
+      const m = new THREE.Matrix4();
+      gltf.scene.traverse((o) => {
+        const target = o.isMesh && baked.get(o.name);
+        if (!target || !o.geometry.attributes.uv1) return;
+        // quantised data → float, then from the bake's world space into the target's local space
+        const g = new THREE.BufferGeometry();
+        for (const [k, a] of Object.entries(o.geometry.attributes)) {
+          const f = new Float32Array(a.count * a.itemSize);
+          for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent(i, c);
+          g.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize));
+        }
+        g.setIndex(o.geometry.index);
+        g.applyMatrix4(m.copy(target.matrixWorld).invert().multiply(o.matrixWorld));
+        g.computeBoundingSphere();
+        target.geometry.dispose();
+        target.geometry = track(g);
+        o.geometry.dispose();
+        swapped++;
+      });
+      if (swapped < baked.size * 0.9) return; // stale bake: keep the live-lit room
+      BAKED_MATS.forEach((m) => {
+        m.lightMap = lightTex;
+        m.aoMap = aoTex;
+        m.aoMapIntensity = BAKE.aoStrength;
+        m.needsUpdate = true;
+      });
+      bakeReady = true;
+    } catch (err) {
+      console.warn('baked lighting unavailable', err);
+    }
+  }
+  if (bake && palette === 'signature' && !still) loadBake();
 
   // ── loop ───────────────────────────────────────────────────
   const t0 = performance.now();

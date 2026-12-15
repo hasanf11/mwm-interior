@@ -66,6 +66,19 @@ With `formEndpoint` empty (the current setup), pressing **Send on WhatsApp** ope
 
 **Performance and accessibility:** the 3D scene loads lazily, renders only while visible, and lowers its quality on phones (no shadows, fewer particles, capped pixel ratio). With `prefers-reduced-motion`, Save-Data or no WebGL2, visitors get a static poster instead. The site also has a skip link, semantic landmarks, keyboard support, focus styles, `aria` states and full right-to-left mirroring for Arabic.
 
+### Baked lighting (Blender)
+
+The home 3D room uses lighting baked in **Blender 4.2 LTS** (Cycles): soft light from the ceiling, the back wall, the windows and the cove strips, every bounce between surfaces, and ambient occlusion in corners and under furniture. Blender also gives the furniture softly rounded (bevelled) edges. The result lives in `public/models/`: `room.glb` (the room with a second UV set), `room-light.webp` and `room-ao.webp`. The sun, pendant lamps and floor lamp stay live, so the day-to-dusk change and moving shadows still work. If the files are missing or out of date, the room falls back to fully live lighting.
+
+Re-bake after changing the room in `src/js/scene/scene.js`:
+
+```bash
+npm i -D playwright
+BLENDER=/path/to/blender node scripts/bake/run.mjs --samples 256 --size 2048
+```
+
+On Windows PowerShell: `$env:BLENDER="C:\Program Files\Blender Foundation\Blender 4.2\blender.exe"; node scripts/bake/run.mjs`. Brightness and strength are set in `BAKE` at the top of `scene.js`.
+
 ## Security
 
 - **Strict Content-Security-Policy**: no inline scripts or styles and no third-party origins (fonts, scripts and images are all self-hosted). It is injected as a `<meta>` tag at build time and also sent as an HTTP header.
