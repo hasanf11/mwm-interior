@@ -17,6 +17,7 @@ import numpy as np
 p = argparse.ArgumentParser()
 p.add_argument('--in', dest='src', required=True)
 p.add_argument('--out', required=True)
+p.add_argument('--assets', required=True)
 p.add_argument('--work', required=True)
 p.add_argument('--samples', type=int, default=256)
 p.add_argument('--size', type=int, default=2048)
@@ -31,6 +32,19 @@ def log(*a):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=args.src)
 sc = bpy.context.scene
+
+
+# the site's simple furniture (groups named fx_*) is replaced by the Blender furniture
+def under_fx(o):
+    while o:
+        if o.name.startswith('fx_'):
+            return True
+        o = o.parent
+    return False
+
+
+for o in [o for o in sc.objects if under_fx(o)]:
+    bpy.data.objects.remove(o)
 meshes = [o for o in sc.objects if o.type == 'MESH']
 bake = [o for o in meshes if o.name.startswith('bk_')]
 emit = [o for o in meshes if o.name.startswith('em_')]
@@ -75,6 +89,8 @@ EMIT = {
     'bulb': emission('bulb', (1.0, 0.8, 0.55), 1.5),
 }
 for o in emit:
+    if o.name.startswith('fu_'):
+        continue
     kind = o.name.split('_')[1]
     o.data.materials.clear()
     o.data.materials.append(EMIT[kind])
@@ -140,7 +156,20 @@ for o in bake:
             bpy.ops.object.modifier_apply(modifier=bv.name)
     o.select_set(False)
 
+# ── furniture (scripts/bake/furniture.py) ───────────────────────
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import furniture  # noqa: E402
+
+furn = furniture.build(args.assets)
+leds = [o for o in furn if o.get('emit')]
+furn_bake = [o for o in furn if not o.get('emit')]
+emit += leds
+bake += furn_bake
+log(f'furniture: {len(furn_bake)} pieces, {len(leds)} LED rings')
+
 # ── lightmap UVs (second UV set, one shared atlas) ──────────────
+for o in sc.objects:
+    o.select_set(False)
 for o in bake:
     uv = o.data.uv_layers.new(name='lightmap')
     o.data.uv_layers.active = uv
@@ -253,12 +282,18 @@ def save(name, rgb):
 save('room-light.webp', srgb(L).astype(np.float32))
 save('room-ao.webp', np.repeat(np.clip(A, 0, 1), 3, axis=2))
 
-# ── export the baked meshes ─────────────────────────────────────
+# ── export: baked room meshes (geometry only) + furniture (with materials) ──
+for n in nodes:
+    n.id_data.nodes.remove(n)
+for o in bake:
+    if o.name.startswith('bk_'):
+        o.data.materials.clear()
 for o in sc.objects:
-    o.select_set(o in bake)
+    o.select_set(o in bake or o in leds)
 bpy.ops.export_scene.gltf(
     filepath=os.path.join(args.out, 'room.glb'), export_format='GLB', use_selection=True,
-    export_materials='NONE', export_texcoords=True, export_normals=True, export_apply=True,
+    export_materials='EXPORT', export_image_format='WEBP', export_image_quality=80,
+    export_texcoords=True, export_normals=True, export_apply=True,
     export_yup=True, export_extras=False, export_animations=False, export_skins=False, export_morph=False,
 )
 with open(os.path.join(args.out, 'room-bake.json'), 'w') as f:

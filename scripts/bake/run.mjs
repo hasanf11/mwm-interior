@@ -36,10 +36,28 @@ await browser.close();
 await server.close();
 console.log('exported', glbIn, (fs.statSync(glbIn).size / 1e6).toFixed(2), 'MB');
 
+// CC0 models from Poly Haven (polyhaven.com), cached between runs
+const ASSETS = ['coffee_table_round_01', 'potted_plant_01', 'potted_plant_02', 'ceramic_vase_01', 'brass_vase_01'];
+const cache = path.join(ROOT, 'scripts/bake/.cache');
+for (const id of ASSETS) {
+  const dir = path.join(cache, id);
+  if (fs.existsSync(path.join(dir, 'done'))) continue;
+  const info = await (await fetch(`https://api.polyhaven.com/files/${id}`, { headers: { 'User-Agent': 'mwm-bake' } })).json();
+  const g = info.gltf['1k'].gltf;
+  const files = { [`${id}.gltf`]: g.url, ...Object.fromEntries(Object.entries(g.include).map(([k, v]) => [k, v.url])) };
+  for (const [rel, url] of Object.entries(files)) {
+    const dest = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, Buffer.from(await (await fetch(url)).arrayBuffer()));
+  }
+  fs.writeFileSync(path.join(dir, 'done'), '');
+  console.log('downloaded', id);
+}
+
 const out = path.join(ROOT, 'public/models');
 fs.mkdirSync(out, { recursive: true });
 execFileSync(BLENDER, ['-b', '--factory-startup', '-noaudio', '--python', path.join(ROOT, 'scripts/bake/bake.py'), '--',
-  '--in', glbIn, '--out', out, '--work', work, '--samples', arg('samples', '256'), '--size', arg('size', '2048')], { stdio: 'inherit' });
+  '--in', glbIn, '--assets', cache, '--out', out, '--work', work, '--samples', arg('samples', '256'), '--size', arg('size', '2048')], { stdio: 'inherit' });
 // smaller download: quantised vertex data (KHR_mesh_quantization, decoded natively by three.js)
 const io = new NodeIO().registerExtensions(KHRONOS_EXTENSIONS);
 const glbOut = path.join(out, 'room.glb');

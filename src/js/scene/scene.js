@@ -297,6 +297,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     sofa.add(cush);
   });
   sofa.position.set(0, 0, 2.2);
+  sofa.name = 'fx_sofa'; // fx_*: replaced by the Blender furniture once it loads
   sofa.rotation.y = Math.PI;
   living.add(castAll(sofa));
 
@@ -312,6 +313,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
   table.add(mesh(new THREE.BoxGeometry(0.3, 0.035, 0.22), M.art, -0.15, 0.468, 0.05));
   table.add(mesh(new THREE.SphereGeometry(0.12, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.brass, 0.2, 0.53, -0.1));
   table.position.set(0, 0, 0.35);
+  table.name = 'fx_table';
   living.add(castAll(table));
 
   // velvet lounge chairs
@@ -326,8 +328,8 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     [[-0.32, -0.3], [0.32, -0.3], [-0.32, 0.3], [0.32, 0.3]].forEach(([x, z]) => g.add(mesh(new THREE.CylinderGeometry(0.02, 0.015, 0.12, 8), M.brass, x, 0.06, z)));
     return castAll(g);
   }
-  const ch1 = chair(); ch1.position.set(-1.9, 0, -0.9); ch1.rotation.y = Math.PI * 0.78; living.add(ch1);
-  const ch2 = chair(); ch2.position.set(1.9, 0, -0.9); ch2.rotation.y = -Math.PI * 0.78; living.add(ch2);
+  const ch1 = chair(); ch1.position.set(-1.9, 0, -0.9); ch1.rotation.y = Math.PI * 0.78; ch1.name = 'fx_chair1'; living.add(ch1);
+  const ch2 = chair(); ch2.position.set(1.9, 0, -0.9); ch2.rotation.y = -Math.PI * 0.78; ch2.name = 'fx_chair2'; living.add(ch2);
 
   // pendant globes
   const pendants = [];
@@ -346,6 +348,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     const light = new THREE.PointLight(0xffb36b, 0.6, 7, 1.6);
     g.add(light);
     g.position.set(x, y, z);
+    g.name = 'fx_pendant';
     living.add(g);
     pendants.push({ bulb, sprite, light });
   });
@@ -414,7 +417,8 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
   const baked = new Map();
   {
     let b = 0, e = 0;
-    room.traverse((o) => {
+    const walk = (o, fn) => { if (o.name.startsWith('fx_')) return; fn(o); o.children.forEach((c) => walk(c, fn)); };
+    walk(room, (o) => {
       if (!o.isMesh) return;
       if (o.isInstancedMesh) { o.name = `in_${e++}`; return; }
       // thin brass tubes (arch trims, lamp arm, trunk) cast shade but are not worth atlas space
@@ -427,6 +431,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
   }
   const BAKED_MATS = [...new Set([...baked.values()].map((o) => o.material))];
   let bakeReady = false;
+  let ledMat = null; // chandelier LED rings (Blender furniture)
 
   // ── logo ───────────────────────────────────────────────────
   const logo = new THREE.Group();
@@ -589,6 +594,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     lampBulb.material.emissiveIntensity = lerp(0.2, 4, dusk);
     lampLight.intensity = lerp(0, 18, dusk);
     nicheGlow.forEach((m) => (m.emissiveIntensity = lerp(0.02, 0.35, dusk)));
+    if (ledMat) ledMat.emissiveIntensity = lerp(0.8, 4, lit);
     if (bakeReady) {
       if (globalThis.__bake) Object.assign(BAKE, globalThis.__bake); // TEMP tuning
       const li = BAKE.light * lerp(1, 0.45, dusk) * wake;
@@ -667,6 +673,37 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
         swapped++;
       });
       if (swapped < baked.size * 0.9) return; // stale bake: keep the live-lit room
+
+      // Blender furniture replaces the simple fx_* pieces
+      const FU_MAT = { boucle: M.boucle, velvet: M.velvet, brass: M.brass, walnut: M.walnut };
+      const furniture = [];
+      gltf.scene.traverse((o) => { if (o.isMesh && o.name.startsWith('fu_')) furniture.push(o); });
+      if (furniture.length) {
+        const fx = [];
+        room.traverse((o) => { if (o.name.startsWith('fx_')) fx.push(o); });
+        const ring = new THREE.Vector3();
+        fx.forEach((o) => {
+          if (o.name === 'fx_pendant') {
+            // keep the pendant lights, now hanging inside the ring chandelier
+            const light = o.children.find((c) => c.isLight);
+            const i = pendants.findIndex((pd) => pd.light === light);
+            ring.set(Math.cos(i * 2.1) * 0.5, 2.85, 0.5 + Math.sin(i * 2.1) * 0.5);
+            room.add(light);
+            light.position.copy(ring);
+          }
+          o.visible = false;
+        });
+        furniture.forEach((o) => {
+          const name = o.material.name;
+          if (FU_MAT[name]) o.material = FU_MAT[name];
+          else if (name === 'led') ledMat = o.material;
+          else track(o.material);
+          o.castShadow = o.receiveShadow = high;
+          track(o.geometry);
+          room.attach(o);
+          if (o.material !== ledMat && !BAKED_MATS.includes(o.material)) BAKED_MATS.push(o.material);
+        });
+      }
       BAKED_MATS.forEach((m) => {
         m.lightMap = lightTex;
         m.aoMap = aoTex;
