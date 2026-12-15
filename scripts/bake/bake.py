@@ -164,7 +164,8 @@ furn = furniture.build(args.assets)
 leds = [o for o in furn if o.get('emit')]
 furn_bake = [o for o in furn if not o.get('emit')]
 emit += leds
-bake += furn_bake
+_f = os.environ.get('FURN', '')
+bake += [o for o in furn_bake if not _f or any(o.name.startswith('fu_' + k) for k in _f.split(','))]
 log(f'furniture: {len(furn_bake)} pieces, {len(leds)} LED rings')
 
 # ── lightmap UVs (second UV set, one shared atlas) ──────────────
@@ -183,6 +184,10 @@ bpy.ops.uv.average_islands_scale()
 bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=0.004)
 bpy.ops.object.mode_set(mode='OBJECT')
 log('lightmap UVs packed')
+for _o in bake[:3] + bake[-3:]:
+    _l = _o.data.uv_layers['lightmap'].data
+    _u = np.empty(len(_l) * 2, np.float32); _l.foreach_get('uv', _u)
+    log('DBGUV', _o.name, _o.data.uv_layers.active.name, len(_l), float(_u.min()) if len(_u) else None, float(_u.max()) if len(_u) else None)
 
 # ── bake ────────────────────────────────────────────────────────
 light = bpy.data.images.new('light', SIZE, SIZE, alpha=False, float_buffer=True)
@@ -215,6 +220,9 @@ def run_bake(img, kind, **kw):
 #    On the site these lights are switched off once the bake has loaded.
 sun_o.hide_render = True
 run_bake(light, 'DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'})
+_px = np.empty(SIZE * SIZE * 4, np.float32); light.pixels.foreach_get(_px)
+log('coverage', float((_px[0::4] >= 0).mean()))
+log('DBG', light.name, float(_px.min()), float(_px.max()), [i.name for i in bpy.data.images if i.is_dirty][:20], len(nodes))
 # B: the sun stays live on the site (moving shadows), so only its bounce is baked.
 sun_o.hide_render = False
 for ob in sc.objects:
