@@ -71,7 +71,7 @@ def emission(name, rgb, strength):
 
 EMIT = {
     'sky': emission('sky', (1.0, 0.93, 0.82), 5.0),
-    'cove': emission('cove', (1.0, 0.76, 0.48), 6.0),
+    'cove': emission('cove', (1.0, 0.76, 0.48), 1.6),
     'bulb': emission('bulb', (1.0, 0.8, 0.55), 1.5),
 }
 for o in emit:
@@ -195,6 +195,7 @@ for ob in emit:
     ob.hide_render = True
 sc.cycles.samples = max(32, args.samples // 2)
 run_bake(sunb, 'DIFFUSE', pass_filter={'INDIRECT'})
+sc.cycles.samples = max(64, args.samples)
 run_bake(ao, 'AO')
 
 
@@ -219,13 +220,15 @@ L = pixels(light)
 mask = (L[..., :1] >= 0).astype(np.float32)
 L = np.maximum(L, 0) + np.maximum(pixels(sunb), 0)
 # light denoise: normalised blur inside the covered texels only (no bleeding into gaps)
-L = blur(L * mask, 1) / np.maximum(blur(mask, 1), 1e-4) * mask
+L = blur(L * mask, 2) / np.maximum(blur(mask, 2), 1e-4) * mask
 A = pixels(ao)[..., :1]
 A = np.where(mask > 0, blur(A * mask, 1) / np.maximum(blur(mask, 1), 1e-4), 1.0)
 
 covered = L[mask[..., 0] > 0]
-scale = 0.85 / max(np.percentile(covered.max(axis=1), 99.5), 1e-4)
-L = np.clip(L * scale, 0, 1)
+# typical surfaces at ~0.5; highlights rolled off softly instead of clipping
+scale = 0.5 / max(np.percentile(covered.max(axis=1), 85), 1e-4)
+L = L * scale
+L = np.where(L > 0.7, 0.7 + 0.3 * (1 - np.exp(-(L - 0.7) / 0.3)), L)
 fill = covered.mean(axis=0) * scale  # uncovered texels: average light (meshes without uv1 sample 0,0)
 L = np.where(mask > 0, L, fill)
 log('light scale', scale)
@@ -258,6 +261,6 @@ bpy.ops.export_scene.gltf(
     export_materials='NONE', export_texcoords=True, export_normals=True, export_apply=True,
     export_yup=True, export_extras=False, export_animations=False, export_skins=False, export_morph=False,
 )
-with open(os.path.join(args.work, 'bake.json'), 'w') as f:
+with open(os.path.join(args.out, 'room-bake.json'), 'w') as f:
     json.dump({'scale': float(scale), 'objects': len(bake)}, f)
 log('exported room.glb')

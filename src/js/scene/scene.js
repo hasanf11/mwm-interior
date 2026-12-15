@@ -21,7 +21,7 @@ const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // Baked lighting assets (made by scripts/bake, see README) and how strongly they apply.
-const BAKE = { url: '/models/room.glb', lightUrl: '/models/room-light.webp', aoUrl: '/models/room-ao.webp', light: 3, hemi: 0.15, aoStrength: 1 };
+const BAKE = { url: '/models/room.glb', lightUrl: '/models/room-light.webp', aoUrl: '/models/room-ao.webp', light: 3, hemi: 0.15, env: 0.45, metalEnv: 2.2, aoStrength: 1 };
 
 // Room dimensions (metres)
 const RW = 12, RD = 14, RH = 4.4;
@@ -576,7 +576,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     sunLight.color.copy(daySun).lerp(duskSun, dusk);
     sunLight.intensity = lerp(3.2, 0.5, dusk) * wake;
     hemi.intensity = lerp(0.55, 0.22, dusk) * wake;
-    scene.environmentIntensity = lerp(0.32, 0.2, dusk);
+    scene.environmentIntensity = lerp(0.32, 0.2, dusk) * (bakeReady ? BAKE.env : 1);
     fill.intensity = lerp(4, 2.2, dusk) * wake;
     backGlow.intensity = 5 * wake;
     const lit = (0.25 + dusk * 0.75) * wake;
@@ -673,6 +673,8 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
         m.aoMapIntensity = BAKE.aoStrength;
         m.needsUpdate = true;
       });
+      // baked light carries the diffuse fill now: less flat ambient, shinier metals
+      [M.brass, M.brassMatte, M.marble, M.glass].forEach((m) => (m.envMapIntensity = BAKE.metalEnv));
       bakeReady = true;
     } catch (err) {
       console.warn('baked lighting unavailable', err);
