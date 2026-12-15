@@ -202,7 +202,7 @@ def chandelier(M, out, x, z):
 
 
 # ── Poly Haven pieces ───────────────────────────────────────────
-def import_asset(assets, asset_id, name, pos, height=None, width=None, rot_y=0.0, max_faces=14000):
+def import_asset(assets, asset_id, name, pos, height=None, width=None, rot_y=0.0, max_faces=8000, live=False):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(assets, asset_id, f'{asset_id}.gltf'))
     new = [o for o in bpy.data.objects if o not in before]
@@ -230,6 +230,8 @@ def import_asset(assets, asset_id, name, pos, height=None, width=None, rot_y=0.0
         me.transform(Matrix.Rotation(rot_y, 4, 'Z') @ Matrix.Scale(s, 4))
         o.location = target
         o.name = f'fu_{name}{i}'
+        if live:
+            o['live'] = True
         if len(me.polygons) > max_faces:
             d = o.modifiers.new('decimate', 'DECIMATE')
             d.ratio = max_faces / len(me.polygons)
@@ -254,8 +256,8 @@ def build(assets):
     out += import_asset(assets, 'coffee_table_round_01', 'table', (0.0, 0.0, 0.35), width=1.15)
     out += import_asset(assets, 'ceramic_vase_01', 'vaseC', (0.2, 0.0, 0.25), height=0.3)  # y fixed below
     out += import_asset(assets, 'brass_vase_01', 'vaseB', (-3.85, 0.86, BACK + 0.55), height=0.34)
-    out += import_asset(assets, 'potted_plant_02', 'plantA', (2.95, 0.0, 4.3), height=1.25, rot_y=0.6)
-    out += import_asset(assets, 'potted_plant_01', 'plantB', (-2.9, 0.0, 4.5), height=1.05, rot_y=-0.4)
+    out += import_asset(assets, 'potted_plant_02', 'plantA', (2.95, 0.0, 4.3), height=1.25, rot_y=0.6, max_faces=5000, live=True)
+    out += import_asset(assets, 'potted_plant_01', 'plantB', (-2.9, 0.0, 4.5), height=1.05, rot_y=-0.4, max_faces=5000, live=True)
     # sit the ceramic vase on the table top
     top = max((o.matrix_world @ v.co).z for o in out if o.name.startswith('fu_table') for v in o.data.vertices)
     for o in out:

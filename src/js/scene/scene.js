@@ -701,7 +701,8 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
           o.castShadow = o.receiveShadow = high;
           track(o.geometry);
           room.attach(o);
-          if (o.material !== ledMat && !BAKED_MATS.includes(o.material)) BAKED_MATS.push(o.material);
+          // plants have no lightmap UV: they stay live-lit
+          if (o.material !== ledMat && o.geometry.attributes.uv1 && !BAKED_MATS.includes(o.material)) BAKED_MATS.push(o.material);
         });
       }
       BAKED_MATS.forEach((m) => {
