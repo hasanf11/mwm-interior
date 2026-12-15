@@ -573,8 +573,8 @@ html.is-ready .curtain { visibility: hidden; }
 .family__grid { display: grid; gap: 1.5rem; }
 @media (min-width: 760px) { .family__grid { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
 .fam { position: relative; padding: 1.5rem 1.5rem 2rem; border: 1px solid rgba(216, 165, 99, .18); border-radius: 999px 999px 10px 10px / 220px 220px 10px 10px; background: linear-gradient(to bottom, rgba(242, 251, 246, .035), transparent 70%); text-align: center; }
-.fam__arch { margin: 0 auto 1.5rem; width: min(100%, 15rem); aspect-ratio: 3 / 3.4; border-radius: 999px 999px 0 0; border: 1px solid rgba(216, 165, 99, .45); border-bottom: 0; display: grid; place-items: end center; background: radial-gradient(70% 60% at 50% 70%, rgba(216, 165, 99, .14), transparent 70%); overflow: hidden; }
-.fam__letter { font-family: 'Bodoni Moda', Georgia, serif; font-size: clamp(7rem, 26vw, 10rem); line-height: .8; transform: translateY(.06em); }
+.fam__arch { margin: 0 auto 1.5rem; width: min(100%, 15rem); aspect-ratio: 3 / 3.4; border-radius: 999px 999px 0 0; border: 1px solid rgba(216, 165, 99, .45); border-bottom: 0; display: grid; place-items: end center; padding-bottom: 1.4rem; background: radial-gradient(70% 60% at 50% 70%, rgba(216, 165, 99, .14), transparent 70%), linear-gradient(90deg, transparent 12%, rgba(216, 165, 99, .55) 50%, transparent 88%) bottom / 100% 1px no-repeat; overflow: hidden; }
+.fam__letter { font-family: 'Bodoni Moda', Georgia, serif; font-size: clamp(6rem, 22vw, 8.5rem); line-height: .78; }
 .fam__letter--mint { color: var(--mint); }
 .fam__letter--gold { color: var(--gold); }
 .fam__letter--sage { color: #3e6b5c; }

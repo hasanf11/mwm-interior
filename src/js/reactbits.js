@@ -108,12 +108,14 @@ export function softAurora(container, o = {}) {
 
   const resize = () => {
     const r = container.getBoundingClientRect();
-    const ratio = 0.5; // render at half resolution: it is a soft glow
+    const ratio = 0.35; // a soft glow: low resolution is invisible after upscaling
     canvas.width = Math.max(1, Math.round(r.width * ratio));
     canvas.height = Math.max(1, Math.round(r.height * ratio));
   };
   const draw = (now) => {
     raf = 0;
+    // 30 fps is plenty for a slow glow and halves the GPU work
+    if (now - last < 32 && intro >= 1) { raf = requestAnimationFrame(draw); return; }
     const dt = clamp((now - last) / 1000 || 0, 0, 0.05);
     last = now;
     if (!still) flow += dt * s.speed;
@@ -290,9 +292,14 @@ export function scrollVelocity(marquee, { baseVelocity = 40, maxBoost = 5, skew 
 export function initReactBits() {
   const canHover = fine();
   // backgrounds: page heroes, CTA bands, 404
-  document.querySelectorAll('.phero__bg, .cta, .nf').forEach((el) => {
+  // the aurora is decoration: start it once the page has loaded and the main
+  // thread is idle, so it never competes with the first paint
+  const startAurora = () => document.querySelectorAll('.phero__bg, .cta, .nf').forEach((el) => {
     softAurora(el, el.classList.contains('cta') ? { bandHeight: 0.35, color2: '#3f7a5f', opacity: 0.75 } : {});
   });
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 300));
+  if (document.readyState === 'complete') idle(startAurora);
+  else addEventListener('load', () => idle(startAurora), { once: true });
   if (canHover) {
     document.querySelectorAll('.scard, .value, .fam, .form, .pillar, .acc').forEach((el) => spotlightCard(el, el.classList.contains('pillar') ? { color: '#a87a3c', intensity: 0.12 } : {}));
   }

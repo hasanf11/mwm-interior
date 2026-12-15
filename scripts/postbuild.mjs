@@ -8,6 +8,14 @@ import { csp } from './security.mjs';
 
 const DIST = path.resolve('dist');
 const policy = csp(site.formEndpoint, { meta: true });
+
+// preload the two fonts every page needs for its first paint (headings + body),
+// so text renders in the right face without a late swap
+const assets = fs.readdirSync(path.join(DIST, 'assets'));
+const font = (prefix) => assets.find((f) => f.startsWith(prefix) && f.endsWith('.woff2'));
+const preloads = (rtl) => (rtl ? ['tajawal-arabic-300-normal-'] : ['bodoni-moda-latin-400-normal-', 'jost-latin-300-normal-'])
+  .map(font).filter(Boolean)
+  .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin>`).join('\n    ');
 let n = 0;
 (function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -16,6 +24,7 @@ let n = 0;
     else if (e.name.endsWith('.html')) {
       let html = fs.readFileSync(p, 'utf8');
       html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n    <meta http-equiv="Content-Security-Policy" content="${policy}">`);
+      html = html.replace('<link rel="icon"', `${preloads(/<html[^>]*dir="rtl"/.test(html))}\n    <link rel="icon"`);
       fs.writeFileSync(p, html);
       n++;
     }

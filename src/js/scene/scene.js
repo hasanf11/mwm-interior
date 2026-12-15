@@ -65,7 +65,9 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     floor: track(new THREE.MeshStandardMaterial({ map: TX.travertine(), roughness: 0.55, metalness: 0 })),
     wall: track(new THREE.MeshStandardMaterial({ map: TX.plaster(P.wall, 512, [0.12, 0.22]), roughness: 0.92 })),
     wallPlane: track(new THREE.MeshStandardMaterial({ map: TX.plaster(P.wall, 512, [1.6, 0.6]), roughness: 0.92 })),
-    wallOuter: track(new THREE.MeshStandardMaterial({ color: 0x0b2219, roughness: 0.95, transparent: true })),
+    // outside faces match the background exactly so the monogram floats on one
+    // seamless deep green, whatever the lighting mode
+    wallOuter: track(new THREE.MeshBasicMaterial({ color: C.deep, transparent: true, toneMapped: false })),
     ceiling: track(new THREE.MeshStandardMaterial({ color: 0xe9e1d2, roughness: 1 })),
     walnut: track(new THREE.MeshStandardMaterial({ map: TX.walnut(), roughness: 0.55 })),
     brass: track(new THREE.MeshStandardMaterial({ color: P.accent, metalness: 1, roughness: 0.28 })),
@@ -81,7 +83,7 @@ export function createScene(canvas, { quality = 'high', palette = 'signature', s
     sky: track(new THREE.MeshBasicMaterial({ map: TX.sky(), color: 0xfff2dc, fog: false })),
     bulb: track(new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffc27a, emissiveIntensity: 0.4, roughness: 0.2, transparent: true, opacity: 0.95 })),
     cove: track(new THREE.MeshBasicMaterial({ color: 0xffc98a, fog: false })),
-    voidFloor: track(new THREE.MeshStandardMaterial({ color: 0x07170f, roughness: 0.28, metalness: 0.3 })),
+    voidFloor: track(new THREE.MeshBasicMaterial({ color: C.deep, toneMapped: false })),
     art: track(new THREE.MeshStandardMaterial({ color: 0xc9b393, roughness: 0.9 })),
     artInk: track(new THREE.MeshStandardMaterial({ color: 0x163a2e, roughness: 0.9 })),
     glass: track(new THREE.MeshPhysicalMaterial({ color: 0xd6a25c, roughness: 0.05, transmission: 0, metalness: 0.1, transparent: true, opacity: 0.55 })),
